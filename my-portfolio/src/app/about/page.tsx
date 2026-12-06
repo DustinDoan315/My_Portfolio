@@ -1,21 +1,35 @@
+import { AndroidIcon, AppleIcon } from '@/components/BrandIcons';
 import { ContactPanel } from '@/components/ContactPanel';
 import { Container } from '@/components/Container';
 import { Section } from '@/components/Section';
-import { principles, story, timeline, toolbox } from '@/content/about';
+import {
+  highlights,
+  intro,
+  keywords,
+  principles,
+  timeline,
+  toolbox,
+} from '@/content/about';
 import { apps, appsByStatus } from '@/content/apps';
 import { totalStars } from '@/content/oss';
 import { site } from '@/content/site';
 import {
   Bot,
+  CalendarDays,
+  Hammer,
   Layers,
   MapPin,
   Rocket,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Star,
+  Store,
+  UserRound,
   Wrench,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -24,6 +38,13 @@ export const metadata: Metadata = {
 };
 
 const principleIcons = [Rocket, Sparkles, ShieldCheck];
+const highlightIcons = { apps: Smartphone, solo: UserRound, ai: Bot };
+const platforms = [
+  { icon: AppleIcon, label: 'iOS' },
+  { icon: AndroidIcon, label: 'Android' },
+  { icon: AppleIcon, label: 'macOS' },
+  { icon: Bot, label: 'AI' },
+];
 const toolboxIcons: Record<string, typeof Smartphone> = {
   Mobile: Smartphone,
   'State & data': Layers,
@@ -34,13 +55,18 @@ const toolboxIcons: Record<string, typeof Smartphone> = {
 export default function AboutPage() {
   const live = appsByStatus('live');
   const facts = [
-    { value: '5', label: 'years building mobile apps' },
-    { value: String(live.length), label: 'apps live in the stores' },
+    { icon: CalendarDays, value: '5', label: 'years building mobile apps' },
     {
+      icon: Store,
+      value: String(live.length),
+      label: 'apps live in the stores',
+    },
+    {
+      icon: Hammer,
       value: String(apps.length - live.length),
       label: 'more on the workbench',
     },
-    { value: String(totalStars), label: 'GitHub stars' },
+    { icon: Star, value: String(totalStars), label: 'GitHub stars' },
   ];
 
   return (
@@ -58,16 +84,50 @@ export default function AboutPage() {
               <MapPin className="h-4 w-4" aria-hidden />
               {site.role} · {site.location}
             </p>
-            <div className="mt-8 max-w-2xl space-y-5 text-[17px] leading-relaxed text-fg/85">
-              {story.map((p, i) => (
-                <p
-                  key={p.slice(0, 24)}
-                  className={i === 0 ? 'text-xl leading-relaxed text-fg' : ''}
+            <p className="mt-8 max-w-2xl text-xl leading-relaxed text-muted sm:text-2xl sm:leading-relaxed">
+              {intro.split('**').map((part, i) =>
+                i % 2 ? (
+                  <strong key={i} className="font-semibold text-fg">
+                    {part}
+                  </strong>
+                ) : (
+                  part
+                )
+              )}
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {keywords.map((k) => (
+                <li
+                  key={k}
+                  className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-sm font-medium text-accent"
                 >
-                  {p}
-                </p>
+                  {k}
+                </li>
               ))}
-            </div>
+            </ul>
+            <ul className="mt-10 grid max-w-2xl gap-3">
+              {highlights.map((h) => {
+                const Icon = highlightIcons[h.key];
+                return (
+                  <li
+                    key={h.key}
+                    className="flex gap-4 rounded-2xl border border-line bg-surface/70 p-5 backdrop-blur"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block font-semibold tracking-tight">
+                        {h.title}
+                      </span>
+                      <span className="mt-1 block text-[15px] leading-relaxed text-muted">
+                        {h.body}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/apps"
@@ -85,24 +145,51 @@ export default function AboutPage() {
           </div>
 
           <aside className="lg:pt-10">
-            <div className="rounded-[32px] border border-line bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.4)] lg:sticky lg:top-24">
-              <div className="hero-glow flex aspect-[4/3] w-full flex-col justify-end rounded-[24px] bg-surface-2 p-6">
-                <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-                  @{site.handle}
-                </p>
-                <p className="mt-2 text-4xl font-bold tracking-tight">
-                  {site.name}
-                </p>
-                <p className="mt-1 text-sm text-muted">{site.legalName}</p>
+            <div className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.4)] sm:p-6 lg:sticky lg:top-24">
+              <div className="flex items-center gap-4">
+                <Image
+                  src={site.avatar}
+                  alt={site.name}
+                  width={72}
+                  height={72}
+                  priority
+                  className="h-[72px] w-[72px] shrink-0 rounded-2xl object-cover ring-1 ring-line"
+                />
+                <div className="min-w-0">
+                  <p className="text-2xl font-bold tracking-tight">
+                    {site.name}
+                  </p>
+                  <p className="text-sm text-muted">
+                    {site.legalName} · @{site.handle}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-live">
+                    <span className="h-1.5 w-1.5 rounded-full bg-live" />
+                    Open to work
+                  </p>
+                </div>
               </div>
-              <dl className="grid grid-cols-2 gap-2 pt-3">
-                {facts.map((f) => (
-                  <div key={f.label} className="rounded-2xl bg-surface-2 p-4">
-                    <dd className="text-2xl font-bold tracking-tight">
-                      {f.value}
+
+              <ul className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
+                {platforms.map(({ icon: Icon, label }) => (
+                  <li
+                    key={label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+
+              <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                {facts.map(({ icon: Icon, value, label }) => (
+                  <div key={label} className="rounded-2xl bg-surface-2 p-4">
+                    <Icon className="h-4 w-4 text-muted" aria-hidden />
+                    <dd className="mt-3 text-2xl font-bold tracking-tight">
+                      {value}
                     </dd>
-                    <dt className="mt-1 text-xs leading-snug text-muted">
-                      {f.label}
+                    <dt className="mt-0.5 text-xs leading-snug text-muted">
+                      {label}
                     </dt>
                   </div>
                 ))}

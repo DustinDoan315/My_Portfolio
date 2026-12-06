@@ -13,7 +13,12 @@ export const generateStaticParams = () => apps.map((a) => ({ slug: a.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug);
-  return app ? { title: `${app.name} Support` } : {};
+  return app
+    ? {
+        title: `${app.name} Support`,
+        description: `Get help with ${app.name}: contact the developer, report a bug or suggest a feature.`,
+      }
+    : {};
 }
 
 export default async function SupportPage({ params }: Props) {
@@ -55,6 +60,16 @@ export default async function SupportPage({ params }: Props) {
             </a>
           </div>
         </div>
+        {app.supportUrl && (
+          <a
+            href={app.supportUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+          >
+            Visit the official {app.name} support page ↗
+          </a>
+        )}
         <p className="mt-3 text-sm text-muted">
           Please include your device model, {osLabel} version and app version
           {app.version ? ` (latest is ${app.version})` : ''}.

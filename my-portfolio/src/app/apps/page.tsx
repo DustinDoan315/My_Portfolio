@@ -6,7 +6,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Apps',
-  description: 'iOS and macOS apps designed, built and shipped by Dustin Doan.',
+  description:
+    'iOS, Android and macOS apps designed, built and shipped by Dustin Doan.',
 };
 
 const groups: AppStatus[] = ['live', 'in-review', 'in-development'];

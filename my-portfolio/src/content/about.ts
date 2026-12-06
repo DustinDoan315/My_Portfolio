@@ -11,12 +11,35 @@ export interface Role {
 // { period: '2022 – now', role: 'Mobile Engineer', org: 'Company', summary: '…' }
 export const timeline: Role[] = [];
 
-// TODO(content): replace with your own voice.
-export const story = [
-  "I'm a mobile developer and AI enthusiast in Hồ Chí Minh City, and I've spent the last 5 years turning coffee into apps for iOS and Android. These days I build my own: a handful are live on the App Store, one has made it to Google Play, and a few more are on the workbench. Almost every one started as a note on my phone that said “someone should really build this.”",
-  'Working solo means I am the whole team: product manager, designer, engineer, QA, release manager and support inbox. There is nobody else to blame when App Review sends a build back, so I have learned to read those emails calmly and fix things fast. The part I love most is the loop: ship, hear from real people, fix what actually matters, ship again.',
-  'AI is what gets me most excited right now. Not a chatbot glued onto everything, but AI that quietly does the boring part for you: Apple’s on-device model suggesting your next small step in Sidestep, Vision reading the text in your screenshots in Glimpsed, and a model writing the caption for your photo in Inkly. Wherever I can, your data stays on your phone, where it belongs.',
+/** Short intro. Wrap words in **double asterisks** to highlight them. */
+export const intro =
+  "I'm a **mobile developer** and **AI enthusiast** in Hồ Chí Minh City. I've spent **5 years** turning coffee into apps for **iOS and Android**, and these days I ship my own.";
+
+export const keywords = [
+  'SwiftUI',
+  'React Native',
+  'On-device AI',
+  'Solo founder mindset',
+  'Privacy first',
 ];
+
+export const highlights = [
+  {
+    key: 'apps',
+    title: 'Shipping my own apps',
+    body: 'A handful live on the App Store, one on Google Play and a few more on the workbench. Most began as a note that said “someone should really build this.”',
+  },
+  {
+    key: 'solo',
+    title: 'A one-person team',
+    body: 'Product, design, code, QA, release and support inbox. When App Review sends a build back, I read it calmly and fix it fast.',
+  },
+  {
+    key: 'ai',
+    title: 'AI that does the boring part',
+    body: 'Not a chatbot glued on. On-device suggestions in Sidestep, text recognition in Glimpsed, photo captions in Inkly, with your data kept on your phone.',
+  },
+] as const;
 
 export const principles = [
   {

@@ -7,6 +7,7 @@ import { HeroShowcase } from '@/components/HeroShowcase';
 import { OssList } from '@/components/OssList';
 import { Section } from '@/components/Section';
 import { StatusPill } from '@/components/StatusPill';
+import { intro, keywords } from '@/content/about';
 import { apps, appsByStatus } from '@/content/apps';
 import { featuredProjects, ossProjects, totalStars } from '@/content/oss';
 import { site } from '@/content/site';
@@ -173,17 +174,31 @@ export default function HomePage() {
 
       {/* About teaser */}
       <Section eyebrow="Background" title="About">
-        <div className="max-w-2xl space-y-4 text-[17px] leading-relaxed text-fg/85">
-          <p>
-            I&apos;m a mobile developer and AI enthusiast with 5 years of
-            building for iOS and Android. These days I spend most of my time
-            building my own apps end to end: product, design, code, store review
-            and everything after launch, with AI wherever it makes the app
-            genuinely more useful.
+        <div className="max-w-2xl">
+          <p className="text-xl leading-relaxed text-muted">
+            {intro.split('**').map((part, i) =>
+              i % 2 ? (
+                <strong key={i} className="font-semibold text-fg">
+                  {part}
+                </strong>
+              ) : (
+                part
+              )
+            )}
           </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {keywords.map((k) => (
+              <li
+                key={k}
+                className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-sm font-medium text-accent"
+              >
+                {k}
+              </li>
+            ))}
+          </ul>
           <Link
             href="/about"
-            className="inline-block text-accent hover:underline"
+            className="mt-6 inline-block text-accent hover:underline"
           >
             More about me →
           </Link>

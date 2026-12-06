@@ -16,7 +16,7 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
-const description = `${site.name} is an ${site.role} building and shipping original apps for iOS, Android and macOS.`;
+const description = `${site.name} is a ${site.role.toLowerCase().replace('ai', 'AI')} building and shipping original apps for iOS, Android and macOS.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

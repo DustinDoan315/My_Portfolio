@@ -2,7 +2,7 @@ import { Container } from '@/components/Container';
 import { apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { AppHeader } from '../AppHeader';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!app) return {};
   return {
     title: `${app.name} Privacy Policy`,
+    description: `How ${app.name} handles your data.`,
     // Keep unreviewed drafts out of search results.
     robots: app.privacy.reviewed ? undefined : { index: false },
   };
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PrivacyPage({ params }: Props) {
   const app = getApp((await params).slug);
   if (!app) notFound();
+  // Apps with a published policy: send old links straight to it.
+  if (app.privacyUrl) redirect(app.privacyUrl);
   const { privacy } = app;
 
   return (

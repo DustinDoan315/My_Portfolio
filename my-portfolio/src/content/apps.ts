@@ -33,6 +33,10 @@ export interface App {
   screenshotOrientation?: 'portrait' | 'landscape';
   stack: string[];
   sourceUrl?: string;
+  /** Published privacy policy (the URL given to App Store Connect / Play Console). */
+  privacyUrl?: string;
+  /** Official support page, if the app has its own. */
+  supportUrl?: string;
   privacy: {
     /** Flip to true once the policy text has been reviewed by you. */
     reviewed: boolean;
@@ -77,6 +81,8 @@ export const apps: App[] = [
       'Swift (Vision OCR module)',
       'RevenueCat',
     ],
+    privacyUrl: 'https://dustindoan315.github.io/recallshot-site/privacy/',
+    supportUrl: 'https://dustindoan315.github.io/recallshot-site/',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -96,6 +102,8 @@ export const apps: App[] = [
     tint: ['#7c3aed', '#c2410c'],
     screenshots: shots('inkly', 3),
     stack: ['React Native', 'Expo'],
+    privacyUrl: 'https://inkly-web-taupe.vercel.app/privacy',
+    supportUrl: 'https://inkly-web-taupe.vercel.app/support',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -122,6 +130,8 @@ export const apps: App[] = [
       'Live Activities',
       'WidgetKit',
     ],
+    privacyUrl: 'https://dustindoan315.github.io/sidestep-site/privacy.html',
+    supportUrl: 'https://dustindoan315.github.io/sidestep-site/',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -140,6 +150,8 @@ export const apps: App[] = [
     tint: ['#10b981', '#047857'],
     screenshots: shots('fitthru', 7),
     stack: ['Swift 6', 'SwiftUI', 'RoomPlan (LiDAR)', 'StoreKit'],
+    privacyUrl: 'https://fitthru.com/privacy',
+    supportUrl: 'https://fitthru.com/support',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -161,6 +173,8 @@ export const apps: App[] = [
     stack: ['React Native', 'Expo Router', 'Redux Toolkit', 'Supabase'],
     // TODO(content): confirm this repo is Trade Coin Skills' source.
     sourceUrl: 'https://github.com/DustinDoan315/trading-simulation-app',
+    privacyUrl:
+      'https://github.com/DustinDoan315/trading-simulation-app/blob/main/privacy.html',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -180,6 +194,8 @@ export const apps: App[] = [
     screenshots: shots('copyshape', 6),
     screenshotOrientation: 'landscape',
     stack: ['Swift', 'SwiftUI', 'AppKit', 'Vision', 'StoreKit'],
+    privacyUrl: 'https://dustindoan315.github.io/copyshape-support/privacy',
+    supportUrl: 'https://dustindoan315.github.io/copyshape-support/support',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -203,6 +219,8 @@ export const apps: App[] = [
       'WidgetKit',
       'Cloudflare Workers',
     ],
+    privacyUrl: 'https://moverecap-api.doankhanhdong3105.workers.dev/privacy',
+    supportUrl: 'https://moverecap-api.doankhanhdong3105.workers.dev/support',
     privacy: DRAFT_PRIVACY,
     faq: [],
   },

@@ -2,6 +2,7 @@ import { nav, site } from '@/content/site';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Container } from './Container';
+import { NavLink } from './NavLink';
 
 export function SiteHeader() {
   return (
@@ -25,13 +26,9 @@ export function SiteHeader() {
           {nav
             .filter((item) => item.href !== '/contact')
             .map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="-my-2 whitespace-nowrap py-3 transition-colors hover:text-fg"
-              >
+              <NavLink key={item.href} href={item.href}>
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
           <Link
             href="/contact"

@@ -117,6 +117,35 @@ export default async function AppPage({ params }: Props) {
             <h2 className="mb-2 font-medium text-muted">Platforms</h2>
             <p>{app.platforms.join(', ')}</p>
           </div>
+          {app.privacyUrl && (
+            <div>
+              <h2 className="mb-2 font-medium text-muted">Legal & help</h2>
+              <ul className="space-y-1.5">
+                <li>
+                  <a
+                    href={app.privacyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent hover:underline"
+                  >
+                    Privacy policy ↗
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={app.supportUrl ?? `/apps/${app.slug}/support`}
+                    {...(app.supportUrl && {
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                    })}
+                    className="text-accent hover:underline"
+                  >
+                    Support{app.supportUrl ? ' ↗' : ''}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          )}
           {app.version && (
             <div>
               <h2 className="mb-2 font-medium text-muted">Version</h2>

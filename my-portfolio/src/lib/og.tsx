@@ -62,13 +62,18 @@ export async function siteOg(liveCount: number) {
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div
           style={{
+            display: 'flex',
+            flexDirection: 'column',
             fontSize: 84,
             fontWeight: 700,
             letterSpacing: -3,
             lineHeight: 1,
           }}
         >
-          {site.headline}
+          {site.headline.replace(/smarter with AI\.$/, '')}
+          {site.headline.endsWith('smarter with AI.') && (
+            <span style={{ color: '#4f46e5' }}>smarter with AI.</span>
+          )}
         </div>
         <div style={{ marginTop: 28, fontSize: 32, color: '#6e6e73' }}>
           {`${site.name} · ${liveCount} apps live on the App Store and Google Play`}
