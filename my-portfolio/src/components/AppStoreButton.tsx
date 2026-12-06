@@ -1,4 +1,4 @@
-import { appStoreUrl, type App } from '@/content/apps';
+import { appStoreUrl, googlePlayUrl, type App } from '@/content/apps';
 
 function AppleGlyph() {
   return (
@@ -43,6 +43,35 @@ export function AppStoreButton({ app }: { app: App }) {
     >
       <AppleGlyph />
       View on the {platform}
+    </a>
+  );
+}
+
+function PlayGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M3.6 1.8a1.5 1.5 0 0 0-.6 1.2v18a1.5 1.5 0 0 0 .6 1.2l10.1-10.2L3.6 1.8Zm11.5 8.8 2.8-2.8L5.6.7l9.5 9.9Zm0 2.8-9.5 9.9 12.3-7.1-2.8-2.8Zm6.2-2.7-2.4-1.4-3.1 3.1 3.1 3.1 2.4-1.4a1.7 1.7 0 0 0 0-3.4Z" />
+    </svg>
+  );
+}
+
+export function GooglePlayButton({ app }: { app: App }) {
+  const url = googlePlayUrl(app);
+  if (!url) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
+    >
+      <PlayGlyph />
+      Get it on Google Play
     </a>
   );
 }

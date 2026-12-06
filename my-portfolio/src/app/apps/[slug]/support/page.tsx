@@ -1,4 +1,5 @@
 import { Container } from '@/components/Container';
+import { CopyButton } from '@/components/CopyButton';
 import { apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
 import type { Metadata } from 'next';
@@ -20,6 +21,9 @@ export default async function SupportPage({ params }: Props) {
   if (!app) notFound();
 
   const subject = encodeURIComponent(`${app.name} support`);
+  const osLabel = app.platforms
+    .map((p) => (p === 'iOS' ? 'iOS' : p === 'Android' ? 'Android' : 'macOS'))
+    .join(' or ');
 
   return (
     <Container>
@@ -31,14 +35,28 @@ export default async function SupportPage({ params }: Props) {
           directly. I build {app.name} myself and read every message, usually
           replying within two business days.
         </p>
-        <a
-          href={`mailto:${site.supportEmail}?subject=${subject}`}
-          className="mt-6 inline-block rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
-        >
-          Email {app.name} support
-        </a>
+        <div className="mt-6 rounded-3xl border border-line bg-surface p-6">
+          <p className="text-sm text-muted">Support email</p>
+          <p className="mt-1 break-all text-lg font-semibold tracking-tight">
+            {site.supportEmail}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <CopyButton
+              value={site.supportEmail}
+              label="Copy email"
+              copiedLabel="Copied to clipboard"
+              className="rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg hover:opacity-85"
+            />
+            <a
+              href={`mailto:${site.supportEmail}?subject=${subject}`}
+              className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface-2"
+            >
+              Open mail app
+            </a>
+          </div>
+        </div>
         <p className="mt-3 text-sm text-muted">
-          Please include your device model, iOS version and app version
+          Please include your device model, {osLabel} version and app version
           {app.version ? ` (latest is ${app.version})` : ''}.
         </p>
 

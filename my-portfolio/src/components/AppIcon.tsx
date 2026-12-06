@@ -3,7 +3,8 @@ import Image from 'next/image';
 
 /**
  * iOS-style app icon. Uses the real artwork when `app.icon` is set,
- * otherwise a tinted placeholder carrying the app's initial.
+ * otherwise a tinted placeholder carrying the app's initial. macOS icons
+ * (`iconHasShape`) are drawn as-is, without the iOS mask.
  * Corner radius ≈ 22.37% of the side, matching the iOS mask.
  */
 export function AppIcon({
@@ -18,6 +19,22 @@ export function AppIcon({
   const style = { width: size, height: size, borderRadius: size * 0.2237 };
   const base =
     'relative shrink-0 overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.08),0_8px_24px_-8px_rgb(0_0_0/0.25)] ring-1 ring-inset ring-black/5 dark:ring-white/10';
+
+  if (app.icon && app.iconHasShape) {
+    // macOS artwork brings its own rounded shape, padding and shadow.
+    return (
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
+        <Image
+          src={app.icon}
+          alt=""
+          fill
+          sizes={`${size}px`}
+          priority={priority}
+          className="object-contain"
+        />
+      </div>
+    );
+  }
 
   if (app.icon) {
     return (

@@ -1,4 +1,4 @@
-import { AppTile } from '@/components/AppTile';
+import { AppCard } from '@/components/AppCard';
 import { Container } from '@/components/Container';
 import { Section } from '@/components/Section';
 import { appsByStatus, STATUS_LABEL, type AppStatus } from '@/content/apps';
@@ -14,13 +14,18 @@ const groups: AppStatus[] = ['live', 'in-review', 'in-development'];
 export default function AppsPage() {
   return (
     <>
-      <Container className="pt-16 sm:pt-20">
-        <h1 className="text-display">Apps</h1>
-        <p className="mt-4 max-w-xl text-lg text-muted">
-          Everything I&apos;ve shipped or am about to ship. Each one is
-          designed, built and maintained by me.
-        </p>
-      </Container>
+      <div className="hero-glow -mt-14 pt-14">
+        <Container className="pt-16 sm:pt-20">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
+            Portfolio
+          </p>
+          <h1 className="text-display">Apps</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Everything I&apos;ve shipped or am about to ship. Each one is
+            designed, built and maintained by me.
+          </p>
+        </Container>
+      </div>
       {groups.map((status) => {
         const list = appsByStatus(status);
         if (!list.length) return null;
@@ -30,9 +35,14 @@ export default function AppsPage() {
             title={STATUS_LABEL[status]}
             aside={`${list.length}`}
           >
-            <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
-              {list.map((app) => (
-                <AppTile key={app.slug} app={app} />
+            <div className="grid gap-6 md:grid-cols-2">
+              {list.map((app, i) => (
+                <AppCard
+                  key={app.slug}
+                  app={app}
+                  priority={i < 2}
+                  featured={i === 0 && list.length % 2 === 1}
+                />
               ))}
             </div>
           </Section>

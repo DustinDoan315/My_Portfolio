@@ -1,4 +1,4 @@
-import { AppStoreButton } from '@/components/AppStoreButton';
+import { AppStoreButton, GooglePlayButton } from '@/components/AppStoreButton';
 import { Container } from '@/components/Container';
 import { appStoreUrl, apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
@@ -34,13 +34,29 @@ export default async function AppPage({ params }: Props) {
   if (!app) notFound();
 
   const storeUrl = appStoreUrl(app);
+  const shot =
+    app.screenshotOrientation === 'landscape'
+      ? {
+          width: 1280,
+          height: 800,
+          sizes: '(min-width: 640px) 560px, 85vw',
+          className: 'w-[85vw] rounded-xl sm:w-[560px]',
+        }
+      : {
+          width: 660,
+          height: 1435,
+          sizes: '240px',
+          className: 'w-[220px] rounded-[28px] sm:w-[240px]',
+        };
   const jsonLd = app.status === 'live' && {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: app.name,
     description: app.pitch,
     operatingSystem: app.platforms.join(', '),
-    applicationCategory: 'MobileApplication',
+    applicationCategory: app.platforms.includes('macOS')
+      ? 'DesktopApplication'
+      : 'MobileApplication',
     softwareVersion: app.version,
     author: { '@type': 'Person', name: site.name, url: site.url },
     ...(storeUrl && { installUrl: storeUrl }),
@@ -66,6 +82,7 @@ export default async function AppPage({ params }: Props) {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <AppStoreButton app={app} />
+            <GooglePlayButton app={app} />
             {app.sourceUrl && (
               <a
                 href={app.sourceUrl}
@@ -121,19 +138,20 @@ export default async function AppPage({ params }: Props) {
                   key={src}
                   src={src}
                   alt={`${app.name} screenshot ${i + 1}`}
-                  width={1320}
-                  height={2868}
-                  sizes="240px"
-                  className="h-auto w-[220px] shrink-0 snap-start rounded-[28px] border border-line sm:w-[240px]"
+                  width={shot.width}
+                  height={shot.height}
+                  sizes={shot.sizes}
+                  className={`h-auto shrink-0 snap-start border border-line ${shot.className}`}
                 />
               ))
-            : // TODO(content): add screenshots to /public/apps/<slug>/
-              Array.from({ length: 4 }, (_, i) => (
+            : Array.from({ length: 4 }, (_, i) => (
                 <div
                   key={i}
-                  className="aspect-[1320/2868] w-[220px] shrink-0 snap-start rounded-[28px] border border-dashed border-line bg-surface sm:w-[240px]"
+                  className="flex aspect-[1206/2622] w-[220px] shrink-0 snap-start items-center justify-center rounded-[28px] border border-dashed border-line bg-surface text-sm text-muted sm:w-[240px]"
                   aria-hidden
-                />
+                >
+                  {i === 0 && 'Screenshots soon'}
+                </div>
               ))}
         </div>
       </section>

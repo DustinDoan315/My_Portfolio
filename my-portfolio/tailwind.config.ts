@@ -9,10 +9,12 @@ const config: Config = {
       colors: {
         bg: token('bg'),
         surface: token('surface'),
+        'surface-2': token('surface-2'),
         fg: token('text'),
         muted: token('muted'),
         line: token('border'),
         accent: token('accent'),
+        'accent-2': token('accent-2'),
         live: token('live'),
         review: token('review'),
       },
@@ -21,8 +23,8 @@ const config: Config = {
       },
       fontSize: {
         display: [
-          'clamp(2.5rem, 6vw, 4.5rem)',
-          { lineHeight: '1.02', letterSpacing: '-0.035em', fontWeight: '700' },
+          'clamp(2.6rem, 6.2vw, 4.75rem)',
+          { lineHeight: '1.02', letterSpacing: '-0.04em', fontWeight: '700' },
         ],
       },
       maxWidth: {

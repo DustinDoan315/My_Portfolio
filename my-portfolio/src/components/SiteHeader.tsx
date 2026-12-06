@@ -1,33 +1,44 @@
 import { nav, site } from '@/content/site';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Container } from './Container';
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/70 backdrop-blur-xl backdrop-saturate-150">
       <Container className="flex h-14 items-center justify-between gap-4">
         <Link
           href="/"
-          className="-my-2 shrink-0 py-3 text-[15px] font-semibold tracking-tight"
+          aria-label={site.name}
+          className="-my-2 inline-flex shrink-0 items-center gap-2.5 py-3 text-[15px] font-semibold tracking-tight"
         >
-          {site.name}
+          <Image
+            src={site.avatar}
+            alt=""
+            width={28}
+            height={28}
+            className="rounded-full ring-1 ring-line"
+          />
+          <span className="hidden sm:inline">{site.name}</span>
         </Link>
         <nav className="flex items-center gap-4 text-sm text-muted sm:gap-6">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="-my-2 whitespace-nowrap py-3 transition-colors hover:text-fg"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <a
-            href={`mailto:${site.email}`}
-            className="hidden rounded-full bg-fg px-3.5 py-1.5 text-sm font-medium text-bg transition-opacity hover:opacity-80 sm:inline-block"
+          {nav
+            .filter((item) => item.href !== '/contact')
+            .map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="-my-2 whitespace-nowrap py-3 transition-colors hover:text-fg"
+              >
+                {item.label}
+              </Link>
+            ))}
+          <Link
+            href="/contact"
+            className="rounded-full bg-fg px-3.5 py-1.5 text-sm font-medium text-bg transition-opacity hover:opacity-80"
           >
             Contact
-          </a>
+          </Link>
         </nav>
       </Container>
     </header>

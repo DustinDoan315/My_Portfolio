@@ -16,7 +16,7 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
-const description = `${site.name} is an ${site.role} building and shipping original apps for the App Store.`;
+const description = `${site.name} is an ${site.role} building and shipping original apps for iOS, Android and macOS.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -41,8 +41,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfbfd' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
+    { media: '(prefers-color-scheme: light)', color: '#fafaf9' },
+    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
   ],
 };
 

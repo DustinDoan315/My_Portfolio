@@ -1,5 +1,5 @@
 export type AppStatus = 'live' | 'in-review' | 'in-development';
-export type Platform = 'iOS' | 'macOS';
+export type Platform = 'iOS' | 'Android' | 'macOS';
 
 export interface App {
   slug: string;
@@ -14,14 +14,23 @@ export interface App {
   version?: string;
   /** Numeric App Store ID, e.g. '6478123456'. Drives the badge link. */
   appStoreId?: string;
-  /** 1024px unmasked PNG in /public. Falls back to a tinted placeholder. */
+  /** Google Play package name, e.g. 'com.example.app'. */
+  googlePlayId?: string;
+  /** Unmasked PNG (512px) in /public/apps/<slug>/. Falls back to a tinted placeholder. */
   icon?: string;
   /** Placeholder icon gradient, sampled from the real icon. */
   tint: [string, string];
   /** Light icons need dark glyph text on the placeholder. */
   tintIsLight?: boolean;
-  /** Portrait screenshots in /public (6.9" exports, webp). */
+  /**
+   * The artwork already carries its own shape and padding (macOS icons),
+   * so it is shown as-is instead of clipped to the iOS mask.
+   */
+  iconHasShape?: boolean;
+  /** Screenshots in /public/apps/<slug>/ (webp). */
   screenshots: string[];
+  /** iPhone exports are portrait (default); Mac exports are landscape. */
+  screenshotOrientation?: 'portrait' | 'landscape';
   stack: string[];
   sourceUrl?: string;
   privacy: {
@@ -43,22 +52,31 @@ const DRAFT_PRIVACY: App['privacy'] = {
   thirdParties: [],
 };
 
+const shots = (slug: string, count: number) =>
+  Array.from({ length: count }, (_, i) => `/apps/${slug}/${i + 1}.webp`);
+
 export const apps: App[] = [
   {
     slug: 'glimpsed',
     name: 'Glimpsed',
     subtitle: 'Screenshot Search',
     pitch: 'Find any screenshot by the words inside it.',
-    // TODO(content): real description.
     description:
-      'Glimpsed reads the text in your screenshots so you can search them like notes. Type a word you remember and the right screenshot comes up.',
+      'Glimpsed turns your screenshots into a searchable library. Type the words you remember to find a receipt, booking confirmation, tracking number or address, then copy links, phone numbers and dates straight out of it. Organize with collections, tags and notes, clear out duplicates and old verification codes, and keep everything private: text recognition runs on your iPhone.',
     platforms: ['iOS'],
     status: 'live',
-    version: '1.3.0',
-    appStoreId: undefined, // TODO(content)
+    version: '1.4.0',
+    appStoreId: '6827145762',
+    icon: '/apps/glimpsed/icon.png',
     tint: ['#4f46e5', '#7c3aed'],
-    screenshots: [],
-    stack: ['React Native', 'Expo'], // TODO(content): full stack
+    screenshots: shots('glimpsed', 4),
+    stack: [
+      'React Native',
+      'Expo Router',
+      'SQLite',
+      'Swift (Vision OCR module)',
+      'RevenueCat',
+    ],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -67,18 +85,17 @@ export const apps: App[] = [
     name: 'Inkly',
     subtitle: 'AI Photo Quotes & Diary',
     pitch: 'Turn a photo into a quote worth keeping.',
-    // TODO(content): real description.
     description:
-      'Inkly pairs your photos with AI-written quotes and keeps them as a visual diary.',
-    platforms: ['iOS'],
+      'Snap a photo and Inkly writes a short, personal caption about the moment in your own voice. Edit it or let Inkly rewrite it, pick a color that matches the mood, and save it to a private photo journal with a memories grid, calendar, search and "this day in memories". Home screen widgets and sharing with friends keep the habit going.',
+    platforms: ['iOS', 'Android'],
     status: 'live',
     version: '1.4.0',
-    appStoreId: undefined, // TODO(content)
+    appStoreId: '6760991001',
+    googlePlayId: 'com.dustindoan.inkly',
+    icon: '/apps/inkly/icon.png',
     tint: ['#7c3aed', '#c2410c'],
-    screenshots: [],
-    stack: ['React Native', 'Expo'], // TODO(content): full stack
-    // TODO(content): confirm this repo is Inkly's source.
-    sourceUrl: undefined,
+    screenshots: shots('inkly', 3),
+    stack: ['React Native', 'Expo'],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -87,17 +104,42 @@ export const apps: App[] = [
     name: 'Sidestep',
     subtitle: 'ADHD Task Starter',
     pitch: 'Get past the hardest part of a task: starting it.',
-    // TODO(content): real description.
     description:
-      'Sidestep breaks the first step of a task down until it is small enough to just begin.',
+      'Stuck on a task you keep putting off? Tell Sidestep what you are working on and it suggests one small, concrete next move, with a timer to keep you going. Moves are written by Apple’s on-device model, so there is no account, nothing is uploaded and it works offline. Start a session from the Action Button or Control Center, and follow your current move on the Lock Screen and in the Dynamic Island.',
     platforms: ['iOS'],
     status: 'live',
     version: '1.0.1',
-    appStoreId: undefined, // TODO(content)
+    appStoreId: '6837321592',
+    icon: '/apps/sidestep/icon.png',
     tint: ['#f5f3ef', '#e9e5df'],
     tintIsLight: true,
-    screenshots: [],
-    stack: ['React Native', 'Expo'], // TODO(content): full stack
+    screenshots: shots('sidestep', 4),
+    stack: [
+      'Swift',
+      'SwiftUI',
+      'Foundation Models',
+      'App Intents',
+      'Live Activities',
+      'WidgetKit',
+    ],
+    privacy: DRAFT_PRIVACY,
+    faq: [],
+  },
+  {
+    slug: 'fitthru',
+    name: 'FitThru',
+    subtitle: 'Furniture Calculator',
+    pitch: 'Check if furniture fits through the door before you buy it.',
+    description:
+      'FitThru checks whether a sofa, bed, fridge or wardrobe can get through your doors, hallway turns and staircases before you buy, move or book a delivery. Measure your route once with guided illustrations or LiDAR on supported iPhone Pro models, paste dimensions from a product listing, and see exactly which part of the way in is tight.',
+    platforms: ['iOS'],
+    status: 'live',
+    version: '2.0.0',
+    appStoreId: '6831870898',
+    icon: '/apps/fitthru/icon.png',
+    tint: ['#10b981', '#047857'],
+    screenshots: shots('fitthru', 7),
+    stack: ['Swift 6', 'SwiftUI', 'RoomPlan (LiDAR)', 'StoreKit'],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -111,10 +153,11 @@ export const apps: App[] = [
     platforms: ['iOS'],
     status: 'live',
     version: '1.0.2',
-    appStoreId: undefined, // TODO(content)
+    appStoreId: '6751398689',
+    icon: '/apps/trade-coin-skills/icon.png',
     tint: ['#ffffff', '#f3f4f6'],
     tintIsLight: true,
-    screenshots: [],
+    screenshots: shots('trade-coin-skills', 5),
     stack: ['React Native', 'Expo Router', 'Redux Toolkit', 'Supabase'],
     // TODO(content): confirm this repo is Trade Coin Skills' source.
     sourceUrl: 'https://github.com/DustinDoan315/trading-simulation-app',
@@ -122,62 +165,44 @@ export const apps: App[] = [
     faq: [],
   },
   {
-    slug: 'fitthru',
-    name: 'FitThru',
-    subtitle: 'Furniture Fit Check',
-    pitch: 'Check if furniture fits through the door before you buy it.',
-    description:
-      'FitThru helps you measure doorways, hallways and furniture so delivery day has no surprises.',
-    platforms: ['iOS'],
-    status: 'in-review',
-    version: '1.0.0',
-    tint: ['#10b981', '#047857'],
-    screenshots: [],
-    stack: [], // TODO(content)
-    privacy: DRAFT_PRIVACY,
-    faq: [],
-  },
-  {
     slug: 'copyshape',
     name: 'Copyshape',
     subtitle: 'Copy Screen Text',
-    pitch: 'Copy text from anywhere on your Mac screen.',
+    pitch: 'Copy text you can’t select, in the shape you see it.',
     description:
-      'Copyshape lets you select any region of your screen and copy the text in it, even from images and videos.',
+      'Draw a box over a paused video, a slide, a scanned PDF or any app, and Copyshape copies the text with its structure intact: tables paste as real cells, lists keep their bullets and code keeps its indentation. It lives in the menu bar, works from one shortcut, and recognizes text entirely on your Mac with Apple’s Vision framework.',
     platforms: ['macOS'],
     status: 'in-review',
     version: '1.0.1',
+    icon: '/apps/copyshape/icon.png',
+    iconHasShape: true,
     tint: ['#3b82f6', '#2563eb'],
-    screenshots: [],
-    stack: [], // TODO(content)
+    screenshots: shots('copyshape', 6),
+    screenshotOrientation: 'landscape',
+    stack: ['Swift', 'SwiftUI', 'AppKit', 'Vision', 'StoreKit'],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
   {
     slug: 'move-recap',
     name: 'Move Recap',
-    subtitle: 'Coming soon',
-    pitch: 'Coming soon to iOS.', // TODO(content)
-    description: 'In development. Details coming closer to launch.', // TODO(content)
+    subtitle: 'Fitness recap, goals & PRs',
+    pitch: 'Your year in motion, as cards you’ll want to share.',
+    description:
+      'MoveRecap reads Apple Health, so every workout counts, whether you track with Apple Watch, Strava, Garmin, Nike Run Club or just your iPhone. See your hours, distance, every route on one map, biggest month and best streak, plus personal records, race cards and group recaps. Everything is worked out on your iPhone, with no account and nothing uploaded.',
     platforms: ['iOS'],
     status: 'in-development',
-    tint: ['#9ca3af', '#6b7280'],
-    screenshots: [],
-    stack: [],
-    privacy: DRAFT_PRIVACY,
-    faq: [],
-  },
-  {
-    slug: 'bitelane',
-    name: 'BiteLane',
-    subtitle: 'Food on Your Way',
-    pitch: 'Find food along the route you are already driving.',
-    description: 'In development. Details coming closer to launch.', // TODO(content)
-    platforms: ['iOS'],
-    status: 'in-development',
-    tint: ['#9ca3af', '#6b7280'],
-    screenshots: [],
-    stack: [],
+    icon: '/apps/move-recap/icon.png',
+    tint: ['#1e1b4b', '#3f6212'],
+    screenshots: shots('move-recap', 6),
+    stack: [
+      'Swift',
+      'SwiftUI',
+      'HealthKit',
+      'MapKit',
+      'WidgetKit',
+      'Cloudflare Workers',
+    ],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
@@ -185,20 +210,23 @@ export const apps: App[] = [
     slug: 'notara',
     name: 'Notara',
     subtitle: 'Take Note Anything',
-    pitch: 'Capture any kind of note, fast.',
-    description: 'In development. Details coming closer to launch.', // TODO(content)
+    pitch: 'Save anything. Get it back when it matters.',
+    description:
+      'Send any thought, place, to-do, person or link to Notara with one tap. It works out what it is and brings it back at the right moment: near a place you saved, when something is due, or in a two-minute Sunday reset. Notes you never touch fade away instead of piling up, and everything stays on your iPhone.',
     platforms: ['iOS'],
     status: 'in-development',
-    tint: ['#9ca3af', '#6b7280'],
+    icon: '/apps/notara/icon.png',
+    tint: ['#d4f04e', '#a3c11f'],
+    tintIsLight: true,
     screenshots: [],
-    stack: [],
+    stack: ['Swift', 'SwiftUI', 'Foundation Models'],
     privacy: DRAFT_PRIVACY,
     faq: [],
   },
 ];
 
 export const STATUS_LABEL: Record<AppStatus, string> = {
-  live: 'On the App Store',
+  live: 'Live',
   'in-review': 'In review',
   'in-development': 'In development',
 };
@@ -209,3 +237,8 @@ export const appsByStatus = (status: AppStatus) =>
 
 export const appStoreUrl = (app: App) =>
   app.appStoreId ? `https://apps.apple.com/app/id${app.appStoreId}` : undefined;
+
+export const googlePlayUrl = (app: App) =>
+  app.googlePlayId
+    ? `https://play.google.com/store/apps/details?id=${app.googlePlayId}`
+    : undefined;

@@ -1,10 +1,21 @@
+import { ContactPanel } from '@/components/ContactPanel';
 import { Container } from '@/components/Container';
 import { Section } from '@/components/Section';
 import { principles, story, timeline, toolbox } from '@/content/about';
-import { appsByStatus } from '@/content/apps';
+import { apps, appsByStatus } from '@/content/apps';
+import { totalStars } from '@/content/oss';
 import { site } from '@/content/site';
+import {
+  Bot,
+  Layers,
+  MapPin,
+  Rocket,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -12,73 +23,154 @@ export const metadata: Metadata = {
   description: `About ${site.name}, ${site.role} in ${site.location}.`,
 };
 
+const principleIcons = [Rocket, Sparkles, ShieldCheck];
+const toolboxIcons: Record<string, typeof Smartphone> = {
+  Mobile: Smartphone,
+  'State & data': Layers,
+  AI: Bot,
+  Shipping: Wrench,
+};
+
 export default function AboutPage() {
-  const liveCount = appsByStatus('live').length;
+  const live = appsByStatus('live');
+  const facts = [
+    { value: '5', label: 'years building mobile apps' },
+    { value: String(live.length), label: 'apps live in the stores' },
+    {
+      value: String(apps.length - live.length),
+      label: 'more on the workbench',
+    },
+    { value: String(totalStars), label: 'GitHub stars' },
+  ];
 
   return (
     <>
-      <Container className="pt-16 sm:pt-20">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:gap-16">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-display">About</h1>
+      <div className="hero-glow -mt-14 pt-14">
+        <Container className="grid gap-12 pt-16 sm:pt-20 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+          <div className="min-w-0">
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
+              About
+            </p>
+            <h1 className="text-display">
+              Hi, I&apos;m <span className="text-gradient">Dustin.</span>
+            </h1>
+            <p className="mt-4 inline-flex items-center gap-1.5 text-muted">
+              <MapPin className="h-4 w-4" aria-hidden />
+              {site.role} · {site.location}
+            </p>
             <div className="mt-8 max-w-2xl space-y-5 text-[17px] leading-relaxed text-fg/85">
-              {story.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
+              {story.map((p, i) => (
+                <p
+                  key={p.slice(0, 24)}
+                  className={i === 0 ? 'text-xl leading-relaxed text-fg' : ''}
+                >
+                  {p}
+                </p>
               ))}
             </div>
-            <p className="mt-8 text-sm text-muted">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/apps"
-                className="text-accent underline underline-offset-2"
+                className="rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
               >
-                {liveCount} apps live on the App Store
-              </Link>{' '}
-              · {site.location}
-            </p>
-          </div>
-          <Image
-            src={site.avatar}
-            alt={site.name}
-            width={176}
-            height={176}
-            priority
-            className="order-first h-28 w-28 rounded-3xl object-cover ring-1 ring-line md:order-none md:h-44 md:w-44"
-          />
-        </div>
-      </Container>
-
-      <Section title="How I work">
-        <div className="grid gap-8 md:grid-cols-3">
-          {principles.map((p) => (
-            <div key={p.title}>
-              <h3 className="font-semibold tracking-tight">{p.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">
-                {p.body}
-              </p>
+                See what I&apos;ve shipped
+              </Link>
+              <Link
+                href="/contact"
+                className="rounded-full border border-line bg-surface/60 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
+              >
+                Get in touch
+              </Link>
             </div>
-          ))}
+          </div>
+
+          <aside className="lg:pt-10">
+            <div className="rounded-[32px] border border-line bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.4)] lg:sticky lg:top-24">
+              <div className="hero-glow flex aspect-[4/3] w-full flex-col justify-end rounded-[24px] bg-surface-2 p-6">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
+                  @{site.handle}
+                </p>
+                <p className="mt-2 text-4xl font-bold tracking-tight">
+                  {site.name}
+                </p>
+                <p className="mt-1 text-sm text-muted">{site.legalName}</p>
+              </div>
+              <dl className="grid grid-cols-2 gap-2 pt-3">
+                {facts.map((f) => (
+                  <div key={f.label} className="rounded-2xl bg-surface-2 p-4">
+                    <dd className="text-2xl font-bold tracking-tight">
+                      {f.value}
+                    </dd>
+                    <dt className="mt-1 text-xs leading-snug text-muted">
+                      {f.label}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </aside>
+        </Container>
+      </div>
+
+      <Section eyebrow="Principles" title="How I work">
+        <div className="grid gap-4 md:grid-cols-3">
+          {principles.map((p, i) => {
+            const Icon = principleIcons[i] ?? Sparkles;
+            return (
+              <div
+                key={p.title}
+                className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6"
+              >
+                <span
+                  aria-hidden
+                  className="absolute -right-2 -top-6 font-mono text-[96px] font-bold leading-none text-fg/[0.04]"
+                >
+                  0{i + 1}
+                </span>
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </div>
+                <h3 className="mt-5 font-semibold tracking-tight">{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                  {p.body}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
-      <Section title="Toolbox">
-        <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {toolbox.map((t) => (
-            <div key={t.group}>
-              <dt className="mb-2 text-sm text-muted">{t.group}</dt>
-              <dd>
-                <ul className="space-y-1 text-[15px]">
-                  {t.items.map((i) => (
-                    <li key={i}>{i}</li>
+      <Section eyebrow="Stack" title="Toolbox">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {toolbox.map((t) => {
+            const Icon = toolboxIcons[t.group] ?? Layers;
+            return (
+              <div
+                key={t.group}
+                className="rounded-3xl border border-line bg-surface p-6"
+              >
+                <h3 className="flex items-center gap-2 font-semibold tracking-tight">
+                  <Icon className="h-4 w-4 text-accent" aria-hidden />
+                  {t.group}
+                </h3>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {t.items.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full border border-line bg-bg px-3 py-1 text-sm"
+                    >
+                      {item}
+                    </li>
                   ))}
                 </ul>
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </div>
+            );
+          })}
+        </div>
       </Section>
 
       {timeline.length > 0 && (
-        <Section title="Experience">
+        <Section eyebrow="Career" title="Experience">
           <ol className="divide-y divide-line">
             {timeline.map((t) => (
               <li
@@ -117,32 +209,8 @@ export default function AboutPage() {
         </Section>
       )}
 
-      <Section id="contact" title="Contact">
-        <div className="max-w-2xl">
-          <p className="text-[17px] text-fg/85">
-            Open to freelance projects and full-time mobile roles. The fastest
-            way to reach me is email.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={`mailto:${site.email}`}
-              className="rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
-            >
-              {site.email}
-            </a>
-            {site.socials.map((s) => (
-              <a
-                key={s.href}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-line px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
-        </div>
+      <Section id="contact" eyebrow="Contact" title="Let's talk">
+        <ContactPanel />
       </Section>
     </>
   );

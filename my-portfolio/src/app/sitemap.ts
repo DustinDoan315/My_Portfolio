@@ -4,11 +4,13 @@ import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => `${site.url}${path}`;
-  const staticPages = ['', '/apps', '/open-source', '/about'].map((p) => ({
-    url: url(p),
-    changeFrequency: 'monthly' as const,
-    priority: p === '' ? 1 : 0.8,
-  }));
+  const staticPages = ['', '/apps', '/open-source', '/about', '/contact'].map(
+    (p) => ({
+      url: url(p),
+      changeFrequency: 'monthly' as const,
+      priority: p === '' ? 1 : 0.8,
+    })
+  );
 
   const appPages = apps.flatMap((app) => [
     {

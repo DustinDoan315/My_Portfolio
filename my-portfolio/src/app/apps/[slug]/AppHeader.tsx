@@ -13,8 +13,17 @@ export function AppHeader({
   current: 'overview' | 'privacy' | 'support';
   compact?: boolean;
 }) {
+  const [from, to] = app.tint;
   return (
-    <div className="pt-10 sm:pt-14">
+    <div className="relative pt-10 sm:pt-14">
+      {/* Glow tinted with the app's own colours. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-14 left-1/2 -z-10 h-[480px] w-screen -translate-x-1/2"
+        style={{
+          background: `radial-gradient(48rem 22rem at 18% 0%, ${from}40, transparent 70%), radial-gradient(36rem 20rem at 90% 0%, ${to}2e, transparent 70%)`,
+        }}
+      />
       <Link href="/apps" className="text-sm text-muted hover:text-fg">
         ← All apps
       </Link>

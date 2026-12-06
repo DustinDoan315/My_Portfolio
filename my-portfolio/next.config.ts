@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
       { source: '/projects/:path*', destination: '/apps', permanent: true },
       { source: '/blogs/:path*', destination: '/', permanent: true },
       { source: '/tools/:path*', destination: '/', permanent: true },
-      { source: '/contact', destination: '/about#contact', permanent: true },
     ];
   },
 };

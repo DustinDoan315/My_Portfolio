@@ -71,7 +71,7 @@ export async function siteOg(liveCount: number) {
           {site.headline}
         </div>
         <div style={{ marginTop: 28, fontSize: 32, color: '#6e6e73' }}>
-          {`${site.name} · ${liveCount} apps live on the App Store`}
+          {`${site.name} · ${liveCount} apps live on the App Store and Google Play`}
         </div>
       </div>
     </div>
@@ -95,7 +95,7 @@ export async function appOg(app: App) {
             src={icon}
             width={iconSize}
             height={iconSize}
-            style={{ borderRadius: iconSize * 0.2237 }}
+            style={{ borderRadius: app.iconHasShape ? 0 : iconSize * 0.2237 }}
             alt=""
           />
         ) : (
