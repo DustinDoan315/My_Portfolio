@@ -1,4 +1,4 @@
-# dustindoan.dev
+# dustindoan.vercel.app
 
 Personal site and app hub for Dustin Doan, an iOS & React Native developer.
 Next.js 15 (App Router), Tailwind CSS, fully static.
@@ -32,8 +32,8 @@ Find remaining placeholders with `grep -rn "TODO(content)" src`.
 
 Each app has a Support URL and a Privacy Policy URL:
 
-- `https://dustindoan.dev/apps/<slug>/support`
-- `https://dustindoan.dev/apps/<slug>/privacy`
+- `https://dustindoan.vercel.app/apps/<slug>/support`
+- `https://dustindoan.vercel.app/apps/<slug>/privacy`
 
 Privacy pages show a "Draft" notice, hide data claims and stay `noindex` until
 `privacy.reviewed` is set to `true` for that app.

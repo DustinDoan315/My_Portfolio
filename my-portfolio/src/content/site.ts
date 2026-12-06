@@ -7,8 +7,8 @@ export const site = {
   headline: 'I build mobile apps, made smarter with AI.',
   intro:
     'Independent developer in Hồ Chí Minh City, shipping apps for iPhone, Android and Mac. I love putting AI to work inside everyday apps, from on-device models to text recognition and generative features, while keeping them fast, native and private.',
-  // TODO(content): confirm production domain.
-  url: 'https://dustindoan.dev',
+  // Production domain (Vercel). Swap for a custom domain if you buy one.
+  url: 'https://dustindoan.vercel.app',
   email: 'doankhanhdong3105@gmail.com',
   // TODO(content): confirm public support address (alias recommended).
   supportEmail: 'doankhanhdong3105@gmail.com',
