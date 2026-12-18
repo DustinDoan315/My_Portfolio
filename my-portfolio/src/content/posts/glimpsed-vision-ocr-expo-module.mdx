@@ -9,6 +9,20 @@ draft: false
 
 You remember the words in a screenshot, never the date you took it. A booking code, a receipt, a tracking number, an address someone sent you once: the camera roll keeps them all and gives you no way to find them again. So I built [Glimpsed](/apps/glimpsed), an iPhone app that lets you search your screenshots by the text inside them.
 
+<Screenshots
+  caption="From Glimpsed's App Store screenshots: search by the words in a screenshot, and copy text that was read on the phone."
+  images={[
+    {
+      src: '/apps/glimpsed/1.webp',
+      alt: 'Glimpsed search screen: Find any screenshot by its words',
+    },
+    {
+      src: '/apps/glimpsed/3.webp',
+      alt: 'Glimpsed detail screen: Copy text from any image. Text is read on your iPhone. No upload.',
+    },
+  ]}
+/>
+
 The one rule I set myself was that nothing leaves the phone. No upload, no account, no "we process your images on our secure servers". That rule decided most of the architecture, and it is why the text recognition lives in a small Swift Expo module instead of in JavaScript.
 
 This post walks through the whole path with real code from the app: the Swift module, the bridge, the job queue that feeds it, and the SQLite full-text search on top. Glimpsed is built with Expo SDK 58 and React Native 0.88 and targets iOS 16.4. If you only want the pattern, it is this: send an ID across the bridge, do the heavy work in Swift on a background queue, send back only text, and keep every product decision in TypeScript.
@@ -26,11 +40,12 @@ So the split I went with is simple:
 
 The image itself never crosses the bridge. Only an asset ID goes in, and only strings and numbers come out:
 
-```text
-Photos asset ID ──► Swift: PhotoKit image (max 2048 px) ──► Vision text request
-                                                              │
-SQLite FTS5 ◄── TypeScript: queue, fold, index ◄── text + line boxes
-```
+<Figure
+  label="Glimpsed's OCR path: the job queue in TypeScript sends an asset ID to Swift, PhotoKit loads the image at 2048 px or less, Vision reads it, and text and line boxes come back to TypeScript, which folds and indexes them into SQLite FTS5."
+  caption="The image itself never crosses the bridge: an asset ID goes in, text and line boxes come out."
+>
+  <OcrBridgeDiagram />
+</Figure>
 
 Vision was in the plan from the first day, next to Google's ML Kit for the Android build. The Android version is the same module, written in Kotlin with the same name and the same result shape, so the TypeScript above it doesn't know which phone it runs on.
 
@@ -158,6 +173,13 @@ A phone language in a new script changes what Vision would have read, so it chan
 ## Coordinates: Vision is upside down
 
 Vision returns each line with a bounding box normalized to 0…1, but with the origin at the bottom left. UIKit and React Native put it at the top left. I convert once, in Swift, so nothing above the bridge has to think about it:
+
+<Figure
+  label="The same line box measured from two origins: in Vision the origin is at the bottom left and its top edge is maxY 0.74; in UIKit the origin is at the top left and its y is 0.26, which is 1 minus maxY."
+  caption="One line box, two origins. The numbers are an example."
+>
+  <CoordinateFlipDiagram />
+</Figure>
 
 ```swift
 var lines: [[String: Any]] = []
@@ -291,6 +313,13 @@ A few rules keep it honest:
 - **iCloud and missing** screenshots don't retry automatically. They wait for the person to tap retry. Only that retry may download from iCloud; background indexing never does.
 - **The 100 ms pause** between screenshots is there so the UI thread gets room to breathe during a long run.
 
+<Figure
+  label="Job states: a pending job is claimed and becomes running. Running ends as done, failed after three attempts, or waiting when the image is in iCloud or missing. A quit mid-read puts it back to pending if attempts are left; a retry tap moves waiting back to pending; an edited screenshot or a new pipeline key moves done back to pending."
+  caption="The life of one job in the queue."
+>
+  <JobLifecycleDiagram />
+</Figure>
+
 ## Search: SQLite FTS5, folded
 
 The recognized text goes into a SQLite FTS5 virtual table, kept in sync with the main table by triggers. Full-text search on the phone was the easy part. Making it match the way people type was not.
@@ -312,6 +341,13 @@ export function foldText(text: string) {
   );
 }
 ```
+
+<Figure
+  label="Folding: Đường becomes Đuong after decomposing and dropping accent marks, then duong after mapping đ to d and lowercasing. A typed query duong folds the same way, so it matches. The Japanese ガ keeps its voicing mark."
+  caption="The indexed text and the query are folded the same way before they meet."
+>
+  <FoldingDiagram />
+</Figure>
 
 Decompose, drop the accent marks, compose again, and map `đ` to `d` by hand because it isn't an accent mark at all. Japanese voicing marks are kept so ガ doesn't turn into カ. And note the comment. My first version used a negated property class like `[^\P{M}]`, which works in Node, but Hermes ignores it and keeps every mark, so on the phone Vietnamese accents survived the folding, and a search typed without accents could miss text that had them. The fix is a plain `\p{M}` with a callback. Unit tests in Node run on V8 and won't catch that, so check text code like this on a device too.
 

@@ -61,3 +61,12 @@ export const formatDate = (d: Date) =>
     day: 'numeric',
     timeZone: 'UTC',
   });
+
+/** The posts just before and after this one in the list, for the post footer. */
+export const neighbours = (slug: string) => {
+  const i = posts.findIndex((p) => p.slug === slug);
+  return {
+    newer: i > 0 ? posts[i - 1] : undefined,
+    older: i >= 0 && i < posts.length - 1 ? posts[i + 1] : undefined,
+  };
+};

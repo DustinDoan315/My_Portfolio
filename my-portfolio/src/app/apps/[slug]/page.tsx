@@ -1,6 +1,6 @@
 import { AppStoreButton, GooglePlayButton } from '@/components/AppStoreButton';
 import { Container } from '@/components/Container';
-import { PostList } from '@/components/PostList';
+import { PostGrid } from '@/components/blog/PostCard';
 import { appStoreUrl, apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
 import { pageMetadata } from '@/lib/metadata';
@@ -199,7 +199,7 @@ export default async function AppPage({ params }: Props) {
           <h2 className="mb-4 text-xl font-semibold tracking-tight">
             Notes on building {app.name}
           </h2>
-          <PostList posts={notes} />
+          <PostGrid posts={notes} />
         </section>
       )}
     </Container>

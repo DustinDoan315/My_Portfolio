@@ -1,6 +1,6 @@
 ---
 title: Shipping Sidestep on Apple's on-device Foundation Models
-description: 'How Sidestep turns Apple''s on-device model into one small next step: structured output, a 4K context budget, a policy that checks every answer, and why the app left Expo for SwiftUI.'
+description: "How Sidestep turns Apple's on-device model into one small next step: structured output, a 4K context budget, a policy that checks every answer, and why the app left Expo for SwiftUI."
 date: 2026-12-18
 tags: [swift, swiftui, foundation-models, on-device-ai, ios]
 app: sidestep
@@ -10,6 +10,20 @@ draft: false
 The hardest part of most tasks is the first minute. You know you need to answer the landlord, start the essay or clear the desk, and you still don't start, because the task in your head is the whole task.
 
 [Sidestep](/apps/sidestep) is my answer to that. You type what you are stuck on, and it gives you one small, concrete move you can do right now, with a timer. Done, and it gives you the next one. Too big, and it gives you a smaller one.
+
+<Screenshots
+  caption="From Sidestep's App Store screenshots: one move with a timer, and the next one ready when you're done."
+  images={[
+    {
+      src: '/apps/sidestep/2.webp',
+      alt: 'Sidestep move screen: Start with one move. Just one.',
+    },
+    {
+      src: '/apps/sidestep/3.webp',
+      alt: 'Sidestep next move screen: Done? The next move is ready.',
+    },
+  ]}
+/>
 
 Those moves are written by Apple's on-device model, through the Foundation Models framework. There is no server, no account and no API key in the app, and it works in airplane mode. This post walks through how that works, with real code from the app:
 
@@ -87,6 +101,13 @@ The code is split the same way it would have been in Expo, just without the brid
 - **`SidestepCore`**, a Swift package, holds the models, the state machine, prompts, context budgeting, policy and storage. It only imports Foundation, so its tests run on Linux in CI.
 - **The app target** holds SwiftUI and the one file that talks to the model.
 
+<Figure
+  label="Sidestep's code: the SidestepCore Swift package with the logic and tests, the app target with SwiftUI and the model engine, and the extensions, which read a snapshot and never run the model."
+  caption="Where the code lives. Only the app target talks to the model."
+>
+  <SidestepModulesDiagram />
+</Figure>
+
 ## Structured output with @Generable
 
 The first thing I'd tell anyone starting with Foundation Models: don't parse text. Describe the answer as a Swift type and let the framework generate it. This is the whole shape of a move:
@@ -130,6 +151,13 @@ Every move uses a brand-new `LanguageModelSession`. Sidestep never keeps one lon
 Instead, each request is rebuilt from a compact summary of the session (more on that in the next section).
 
 Fresh sessions have one downside: loading the model takes time. So the app prewarms one session as soon as you type the first letter of your goal:
+
+<Figure
+  label="From goal to move: you type a goal, which prewarms a session; SidestepCore builds the prompt; the on-device model streams a GeneratedMove; Policy.validate checks it; you see one move, or the app retries once."
+  caption="One move, from the goal you type to the card on screen."
+>
+  <MovePipelineDiagram />
+</Figure>
 
 ```swift
 actor FoundationModelsEngine: MoveEngine {
@@ -187,6 +215,13 @@ Three things worth noticing in that code:
 Apple's documentation puts the on-device model's context at 4 to 8K tokens, and the window is shared between your instructions, your prompt and the answer. On iOS 27 the real size varies by device, so Sidestep reads `SystemLanguageModel.default.contextSize` at runtime and budgets against that, not against a constant.
 
 The prompt is built from a `SituationContext`: the goal, the time left, the target step size, the last few moves and how they went. It is never a transcript. If it gets too long, the least important history goes first:
+
+<Figure
+  label="The context window: instructions and prompt share about 45 percent, the rest is left for the answer. When the prompt is too long, completed moves are cut first, then refused moves down to two, then seen items down to two, then constraints down to one."
+  caption="How a request spends the window, and what is cut first. The split between instructions and prompt is not to scale."
+>
+  <ContextBudgetDiagram />
+</Figure>
 
 ```swift
 public func prompt(contextSize: Int) -> String {
@@ -306,6 +341,13 @@ public static func validate(_ raw: MoveProposal, remainingSeconds: Int, rejected
 - **`overTime`** if it can't fit in the time you have left.
 
 The generator around it makes two attempts at most, and the reason decides what happens next:
+
+<Figure
+  label="Policy checks in order: unsafe, clarify, empty, notAction, tooLong, repeatMove, overTime, notSmaller. Unsafe and clarify are never retried silently, format problems get one more try, and overTime is clamped on the last attempt."
+  caption="The checks in Policy.validate, in order, and what happens after a rejection."
+>
+  <PolicyDiagram />
+</Figure>
 
 - **Format problems** get one more try at a higher temperature (0.4, then 0.7), with the refused move added to `DO NOT SUGGEST`.
 - **`unsafe` and `clarify`** are never retried silently. An unsafe goal gets an honest screen, and a question goes to you as a question.
