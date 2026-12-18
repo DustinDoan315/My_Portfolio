@@ -1,5 +1,6 @@
 import { AppIcon } from '@/components/AppIcon';
 import { Container } from '@/components/Container';
+import { TagList } from '@/components/TagList';
 import { YouTubeEmbed } from '@/components/YouTubeEmbed';
 import { getApp } from '@/content/apps';
 import { site, youtube } from '@/content/site';
@@ -88,12 +89,6 @@ export default async function PostPage({ params }: Props) {
           </time>
           <span aria-hidden>·</span>
           <span>{post.readingMinutes} min read</span>
-          {post.tags.length > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{post.tags.map((t) => `#${t}`).join(' ')}</span>
-            </>
-          )}
         </p>
 
         {post.youtubeId && (
@@ -107,6 +102,7 @@ export default async function PostPage({ params }: Props) {
         </div>
 
         <footer className="mt-16 space-y-4 border-t border-line pt-8">
+          <TagList tags={post.tags.map((tag) => ({ tag }))} />
           {app && (
             <Link
               href={`/apps/${app.slug}`}

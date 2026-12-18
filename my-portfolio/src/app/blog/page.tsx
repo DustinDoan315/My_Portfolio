@@ -1,8 +1,9 @@
 import { Container } from '@/components/Container';
 import { PostList } from '@/components/PostList';
+import { TagList } from '@/components/TagList';
 import { site, youtube } from '@/content/site';
 import { pageMetadata } from '@/lib/metadata';
-import { posts } from '@/lib/posts';
+import { allTags, posts } from '@/lib/posts';
 import { Rss } from 'lucide-react';
 
 export const metadata = {
@@ -47,7 +48,9 @@ export default function BlogPage() {
         RSS feed
       </a>
 
-      <div className="mt-12">
+      <TagList tags={allTags()} className="mt-10" />
+
+      <div className="mt-10">
         {posts.length > 0 ? (
           <PostList posts={posts} />
         ) : (

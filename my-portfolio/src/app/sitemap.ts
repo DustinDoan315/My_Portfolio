@@ -1,6 +1,6 @@
 import { apps } from '@/content/apps';
 import { site } from '@/content/site';
-import { posts } from '@/lib/posts';
+import { allTags, posts } from '@/lib/posts';
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -52,6 +52,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
           lastModified: p.updated ?? p.date,
           changeFrequency: 'yearly' as const,
           priority: 0.7,
+        })),
+        ...allTags(published).map((t) => ({
+          url: url(`/blog/tags/${t.slug}`),
+          changeFrequency: 'weekly' as const,
+          priority: 0.4,
         })),
       ]
     : [];

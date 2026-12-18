@@ -26,8 +26,10 @@ Find remaining placeholders with `grep -rn "TODO(content)" src`.
 
 ### Writing a blog post
 
-Add `src/content/posts/<slug>.mdx`. The file name is the URL
-(`/blog/<slug>`). Front matter is type-checked at build time:
+Run `yarn new-post "Running Vision OCR from a Swift Expo module"`. It creates
+`src/content/posts/<slug>.mdx` as a draft with the front matter filled in. The
+file name is the URL (`/blog/<slug>`). Front matter is type-checked at build
+time:
 
 ```mdx
 ---
@@ -37,14 +39,20 @@ date: 2026-12-18
 tags: [Expo, Swift]
 app: glimpsed # optional: links the post and the app page both ways
 youtubeId: abc123 # optional: embeds the matching Dustin Builds video
-draft: true # drafts show in `yarn dev` only
+draft: true # drafts show in `yarn dev` and Vercel previews only
 ---
 ```
 
 Code blocks are highlighted at build time in light and dark themes. Each post
 gets its own share card, canonical URL, `BlogPosting` JSON-LD, a sitemap entry
 and an item in `/blog/rss.xml`. The Blog link joins the header once two posts
-are published; until then it is linked from the home page only.
+are published; until then it is linked from the home page only. Each tag gets a
+page under `/blog/tags`.
+
+To publish, set `draft: false`, commit and push to `main`; Vercel deploys it.
+Push a branch instead to check a draft on its Vercel preview first. Without a
+laptop, add the file on GitHub with **Add file → Create new file** in
+`my-portfolio/src/content/posts` and commit to `main`.
 
 ### Share cards and canonical URLs
 
