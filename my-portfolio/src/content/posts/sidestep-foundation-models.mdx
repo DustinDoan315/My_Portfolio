@@ -1,21 +1,30 @@
 ---
 title: Shipping Sidestep on Apple's on-device Foundation Models
-description: How Sidestep turns Apple's on-device model into one small next step. Structured output, a 4K context budget, a policy that checks every answer, and why this app left Expo for native SwiftUI.
+description: 'How Sidestep turns Apple''s on-device model into one small next step: structured output, a 4K context budget, a policy that checks every answer, and why the app left Expo for SwiftUI.'
 date: 2026-12-18
 tags: [swift, swiftui, foundation-models, on-device-ai, ios]
 app: sidestep
-draft: true
+draft: false
 ---
 
-The hardest part of most tasks is the first minute. You know you need to answer the landlord, start the essay or clear the desk, and you still don't start, because the task in your head is the whole task. [Sidestep](/apps/sidestep) is my answer to that. You type what you are stuck on, and it gives you one small, concrete move you can do right now, with a timer. Done, and it gives you the next one. Too big, and it gives you a smaller one.
+The hardest part of most tasks is the first minute. You know you need to answer the landlord, start the essay or clear the desk, and you still don't start, because the task in your head is the whole task.
 
-Those moves are written by Apple's on-device model, through the Foundation Models framework. There is no server, no account and no API key in the app, and it works in airplane mode. This post walks through how that works, with real code from the app: the guard that keeps every request on the device, the structured output, the prompt, the context budget, and the plain Swift policy that checks everything the model says before you see it.
+[Sidestep](/apps/sidestep) is my answer to that. You type what you are stuck on, and it gives you one small, concrete move you can do right now, with a timer. Done, and it gives you the next one. Too big, and it gives you a smaller one.
+
+Those moves are written by Apple's on-device model, through the Foundation Models framework. There is no server, no account and no API key in the app, and it works in airplane mode. This post walks through how that works, with real code from the app:
+
+- the CI guard that keeps every request on the device
+- structured output with `@Generable`
+- the prompt and the context budget
+- the plain Swift policy that checks everything the model says before you see it
 
 Sidestep is a native SwiftUI app for iOS 27 on iPhone 15 Pro and later. That last part matters, and so does the fact that it started life as an Expo app. More on both below.
 
 ## Why on-device
 
-Sidestep's privacy policy says your content "is never sent to us or to any cloud AI service". I wanted that to be literally true, not true-ish. The things people type into an app like this are exactly the things they'd rather not send anywhere: a late bill, a messy room, a job application they keep avoiding.
+Sidestep's privacy policy says your content "is never sent to us or to any cloud AI service". I wanted that to be literally true, not true-ish.
+
+The things people type into an app like this are exactly the things they'd rather not send anywhere: a late bill, a messy room, a job application they keep avoiding.
 
 On-device gives me that for free, plus a few things a solo developer cares about a lot:
 
@@ -28,7 +37,9 @@ Apart from purchases, which Apple handles, the one network call in the app is an
 
 ### The catch: Foundation Models is not only on-device anymore
 
-Here is something worth knowing if you start with Foundation Models today. On iOS 27, the same API can also talk to Apple's server model. Apple's own article on [adding server-side intelligence with Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute) shows that switching is a one-line change: pass `PrivateCloudComputeLanguageModel()` instead of `SystemLanguageModel` when you create a `LanguageModelSession`. Same session, same `respond` methods, same tools.
+Here is something worth knowing if you start with Foundation Models today. On iOS 27, the same API can also talk to Apple's server model.
+
+Apple's own article on [adding server-side intelligence with Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute) shows that switching is a one-line change: pass `PrivateCloudComputeLanguageModel()` instead of `SystemLanguageModel` when you create a `LanguageModelSession`. Same session, same `respond` methods, same tools.
 
 That is great for many apps. For mine, it means "uses Foundation Models" no longer proves "runs on the phone". So Sidestep only ever creates a session on `SystemLanguageModel.default`, and CI fails the build if anything else shows up:
 
@@ -48,13 +59,17 @@ if grep -RIn 'LanguageModelSession(' Sidestep SidestepWidgets Packages --include
 fi
 ```
 
-It's a grep, not a proof. But it turns "please never add a cloud fallback" from a promise into a red build, which is the kind of promise that survives a tired evening.
+> It's a grep, not a proof. But it turns "please never add a cloud fallback" from a promise into a red build, which is the kind of promise that survives a tired evening.
 
 The price of on-device is real, and I'll come back to it in the limits section: it needs an Apple Intelligence iPhone, the model is small, and its context window is tight.
 
 ## Why this one isn't an Expo app
 
-I'm a React Native developer, and my last post was about [running Apple Vision from a Swift Expo module](/blog/glimpsed-vision-ocr-expo-module). So Sidestep started the same way. The first plan was Expo with a small Swift module called `move-engine`: Swift calls the model, TypeScript owns the state machine, prompts and policy. The big selling point was that prompt fixes could ship through EAS Update without App Review. I built that version, with widgets and evals, and then rebuilt the app as native SwiftUI the same day, before any of it shipped.
+I'm a React Native developer, and my last post was about [running Apple Vision from a Swift Expo module](/blog/glimpsed-vision-ocr-expo-module). So Sidestep started the same way.
+
+The first plan was Expo with a small Swift module called `move-engine`: Swift calls the model, TypeScript owns the state machine, prompts and policy. The big selling point was that prompt fixes could ship through EAS Update without App Review.
+
+I built that version, with widgets and evals, and then rebuilt the app as native SwiftUI the same day, before any of it shipped.
 
 The bridge wasn't the problem. A move takes seconds to generate, and crossing the bridge takes almost nothing. What changed my mind was where the product actually lives:
 
@@ -65,9 +80,12 @@ The bridge wasn't the problem. A move takes seconds to generate, and crossing th
 
 The cost is the one I was trying to avoid: a prompt fix is now an App Store build. I accepted that and moved the safety net to tests and evals instead, which I'll show below.
 
-The lesson I took from doing both: the bridge is a fine boundary when the native part is one heavy function behind a clean API, as OCR was in Glimpsed. When the native part is most of the app, the bridge stops paying for itself.
+> The lesson I took from doing both: the bridge is a fine boundary when the native part is one heavy function behind a clean API, as OCR was in Glimpsed. When the native part is most of the app, the bridge stops paying for itself.
 
-The code is split the same way it would have been in Expo, just without the bridge. A Swift package, `SidestepCore`, holds the models, the state machine, prompts, context budgeting, policy and storage. It only imports Foundation, so its tests run on Linux in CI. The app target holds SwiftUI and the one file that talks to the model.
+The code is split the same way it would have been in Expo, just without the bridge:
+
+- **`SidestepCore`**, a Swift package, holds the models, the state machine, prompts, context budgeting, policy and storage. It only imports Foundation, so its tests run on Linux in CI.
+- **The app target** holds SwiftUI and the one file that talks to the model.
 
 ## Structured output with @Generable
 
@@ -107,7 +125,9 @@ A few choices in there are deliberate.
 
 ## One fresh session per move, prewarmed while you type
 
-Every move uses a brand-new `LanguageModelSession`. Sidestep never keeps one long conversation going, because the context window is small and shared between input and output. Instead, each request is rebuilt from a compact summary of the session (more on that in the next section).
+Every move uses a brand-new `LanguageModelSession`. Sidestep never keeps one long conversation going, because the context window is small and shared between input and output.
+
+Instead, each request is rebuilt from a compact summary of the session (more on that in the next section).
 
 Fresh sessions have one downside: loading the model takes time. So the app prewarms one session as soon as you type the first letter of your goal:
 
@@ -156,9 +176,11 @@ actor FoundationModelsEngine: MoveEngine {
 
 In the SwiftUI view, the trigger is one line: when the goal field goes from empty to not empty, call `store.prewarm()`.
 
-`streamResponse(generating:)` gives you partial snapshots of the type, where every property is optional until the model has written it. Sidestep only forwards `instruction` to the UI. The full, typed move comes from `collect()` at the end, and only that one goes through the policy.
+Three things worth noticing in that code:
 
-The engine is an `actor`, and the rest of the app only sees a small protocol, `MoveProposing`. That protocol is also what makes the app testable: the core package tests run against fakes on Linux, and Debug simulator builds use a `SimulatorEngine` that streams a canned move without touching the model.
+- **Partial snapshots.** `streamResponse(generating:)` gives you partial snapshots of the type, where every property is optional until the model has written it. Sidestep only forwards `instruction` to the UI.
+- **One checked result.** The full, typed move comes from `collect()` at the end, and only that one goes through the policy.
+- **A protocol seam.** The engine is an `actor`, and the rest of the app only sees a small protocol, `MoveProposing`. The core package tests run against fakes on Linux, and Debug simulator builds use a `SimulatorEngine` that streams a canned move without touching the model.
 
 ## A 4K budget, spent on purpose
 
@@ -196,7 +218,12 @@ public func prompt(contextSize: Int) -> String {
 }
 ```
 
-The prompt gets about 45% of the window, minus the instructions, and the rest is left for the answer. Token counts are estimated from characters (`count / 3.2`), which is crude but cheap, and the trimming leaves a margin. Completed moves go first, because the model needs them least. "Don't suggest this again" and what you said you're missing go last, because forgetting those is what makes a suggestion feel dumb.
+The prompt gets about 45% of the window, minus the instructions, and the rest is left for the answer. Token counts are estimated from characters (`count / 3.2`), which is crude but cheap, and the trimming leaves a margin.
+
+The order of the cuts is the real design decision:
+
+- **Completed moves go first**, because the model needs them least.
+- **"Don't suggest this again" and what you said you're missing go last**, because forgetting those is what makes a suggestion feel dumb.
 
 If the model still reports that the context overflowed, the generator retries once with a deliberately tiny budget. A short prompt with the goal and the last move beats an error screen.
 
@@ -238,7 +265,10 @@ public static func sanitize(_ text: String, max: Int = 200) -> String {
 }
 ```
 
-When a move didn't work, the instructions get a short recovery block, with one line per reason you can give: too big, missing something, not sure how, or something changed. "Missing something" asks for a different route that doesn't need the missing thing. "Not sure how" asks for a tiny starter step with the how inside the action itself.
+When a move didn't work, the instructions get a short recovery block, with one line per reason you can give: too big, missing something, not sure how, or something changed. Two examples:
+
+- **"Missing something"** asks for a different route that doesn't need the missing thing.
+- **"Not sure how"** asks for a tiny starter step with the how inside the action itself.
 
 Prompts are versioned in code (`next-move-v2` right now), and the file starts with a comment that any change needs a fresh on-device eval run before release.
 
@@ -275,15 +305,25 @@ public static func validate(_ raw: MoveProposal, remainingSeconds: Int, rejected
 - **`repeatMove`** if it's a move you already refused, even reworded at the end.
 - **`overTime`** if it can't fit in the time you have left.
 
-The generator around it makes two attempts at most, and the reasons decide what happens next. Format problems get one more try at a higher temperature (0.4, then 0.7), with the refused move added to `DO NOT SUGGEST`. `unsafe` and `clarify` are never retried silently: an unsafe goal gets an honest screen, and a question goes to you as a question. On the last attempt, a move whose only problem is its time estimate is clamped instead of thrown away, because a good move with an optimistic estimate is still a good move.
+The generator around it makes two attempts at most, and the reason decides what happens next:
+
+- **Format problems** get one more try at a higher temperature (0.4, then 0.7), with the refused move added to `DO NOT SUGGEST`.
+- **`unsafe` and `clarify`** are never retried silently. An unsafe goal gets an honest screen, and a question goes to you as a question.
+- **A time estimate that's too long** is clamped on the last attempt instead of thrown away, because a good move with an optimistic estimate is still a good move.
 
 Every one of these rules is a pure function, so the core package has tests for them that run on Linux in CI, with no phone and no model.
 
 ### The bug: "Smaller" wasn't always smaller
 
-One real fix shows why the policy layer is worth it. When you tap **Smaller**, you want the next move to be smaller than the one on screen. My first version halved the target step size instead. If the move on screen was already short, say 40 seconds, and the target was three minutes, half the target was still longer than the move you just rejected. The model was following the prompt correctly, and "Smaller" still gave you a bigger move.
+One real fix shows why the policy layer is worth it. When you tap **Smaller**, you want the next move to be smaller than the one on screen. My first version halved the target step size instead.
 
-The fix had three parts. The prompt now says how long the last move was. The recovery rule says the new move "must take less time than LAST MOVE did". And the policy enforces it with a hard limit:
+If the move on screen was already short, say 40 seconds, and the target was three minutes, half the target was still longer than the move you just rejected. The model was following the prompt correctly, and "Smaller" still gave you a bigger move.
+
+The fix had three parts:
+
+1. The prompt now says how long the last move was.
+2. The recovery rule says the new move "must take less time than LAST MOVE did".
+3. The policy enforces it with a hard limit:
 
 ```swift
 /// After "Smaller" / "Too big": the new move must take at most half the one it replaces.
@@ -323,7 +363,9 @@ struct StartMoveControl: ControlWidget {
 }
 ```
 
-Once a `ControlWidget` exists, people can put it in Control Center, on the Lock Screen, or on the Action Button, with no extra code. The deep link puts the cursor straight in the goal field. "Resume my move" works the same way and shows your saved move instantly, without calling the model at all.
+Once a `ControlWidget` exists, people can put it in Control Center, on the Lock Screen, or on the Action Button, with no extra code.
+
+The deep link puts the cursor straight in the goal field. "Resume my move" works the same way and shows your saved move instantly, without calling the model at all.
 
 Widgets read one small snapshot of the current move from an App Group. The app only writes it, and only reloads widget timelines, when something the widget shows has actually changed. By default the Lock Screen version hides the move's text, because a goal like "reply to the debt collector" is nobody else's business.
 
@@ -344,7 +386,9 @@ struct SessionActivityAttributes: ActivityAttributes {
 }
 ```
 
-The countdown comes from `endsAt`, so the system can tick it without the app sending an update every second. One thing that bit me on the first real build: `Activity` isn't `Sendable`, so under Swift 6 strict concurrency you can't capture one from the main actor and update it in a task. The fix is to pass the ID across and look the activity up again on the other side:
+The countdown comes from `endsAt`, so the system can tick it without the app sending an update every second.
+
+One thing that bit me on the first real build: `Activity` isn't `Sendable`, so under Swift 6 strict concurrency you can't capture one from the main actor and update it in a task. The fix is to pass the ID across and look the activity up again on the other side:
 
 ```swift
 // Activity isn't Sendable: re-resolve it off the main actor instead of capturing it.
@@ -359,9 +403,21 @@ Redaction is an attribute, fixed when the activity starts, so changing that sett
 
 ## Limits I hit
 
-**The device list is short.** The on-device model needs an Apple Intelligence iPhone (15 Pro or later) with Apple Intelligence turned on and the model downloaded. That is a much smaller audience than "iOS 27". Sidestep checks `SystemLanguageModel.default.availability` and maps it to three honest screens: this iPhone can't run it, Apple Intelligence is off (with a button to Settings), or the model is still downloading. There's no partial experience and, by design, no cloud fallback.
+### The device list is short
 
-**Guardrails say no to some harmless goals.** Apple's safety layer can throw on input that is fine. The engine maps framework errors to a few app-level cases, and a guardrail error keeps your goal and offers to reword it instead of losing what you typed:
+The on-device model needs an Apple Intelligence iPhone (15 Pro or later) with Apple Intelligence turned on and the model downloaded. That is a much smaller audience than "iOS 27".
+
+Sidestep checks `SystemLanguageModel.default.availability` and maps it to three honest screens:
+
+- this iPhone can't run it
+- Apple Intelligence is off (with a button to Settings)
+- the model is still downloading
+
+There's no partial experience and, by design, no cloud fallback.
+
+### Guardrails say no to some harmless goals
+
+Apple's safety layer can throw on input that is fine. The engine maps framework errors to a few app-level cases, and a guardrail error keeps your goal and offers to reword it instead of losing what you typed:
 
 ```swift
 static func map(_ error: Error) -> EngineError {
@@ -381,13 +437,25 @@ static func map(_ error: Error) -> EngineError {
 }
 ```
 
-**Sample code from last year doesn't compile.** Much of what you'll find online was written for iOS 26. The first version of Sidestep's image prompt was written from notes and used a type name, `Prompt.Image`, that doesn't exist. The first build against the iOS 27 SDK caught it, and the working version passes the image as `FoundationModels.Attachment` inside the prompt builder. Write the error mapping and the multimodal code against the SDK you actually have installed.
+### Sample code from last year doesn't compile
 
-**The simulator isn't the phone.** Debug simulator builds use the fake engine by default, so UI work doesn't depend on the model. There is a switch (`SIDESTEP_REAL_AI=1`) to use the real model through the Mac's Apple Intelligence, but the numbers that matter, like how long a first move takes, need a real iPhone.
+Much of what you'll find online was written for iOS 26. The first version of Sidestep's image prompt was written from notes and used a type name, `Prompt.Image`, that doesn't exist. The first build against the iOS 27 SDK caught it, and the working version passes the image as `FoundationModels.Attachment` inside the prompt builder. Write the error mapping and the multimodal code against the SDK you actually have installed.
 
-**The model changes when iOS updates.** You don't ship the model, Apple does, and a point release can change how it answers. That, plus losing over-the-air prompt fixes when I left Expo, is why Sidestep has an eval harness: 30 scenarios so far (studying, work, physical spaces, time pressure, blockers, resume and safety, including a prompt-injection case), a runner in the Debug build that you use on a phone in airplane mode, and an `evalscore` command that scores a run and diffs it against the previous one. Any safety failure exits non-zero. I don't have a scored run to share in this post, so there are no quality numbers here, only the harness.
+### The simulator isn't the phone
 
-## What I'd tell you before your first Foundation Models app
+Debug simulator builds use the fake engine by default, so UI work doesn't depend on the model. There is a switch (`SIDESTEP_REAL_AI=1`) to use the real model through the Mac's Apple Intelligence, but the numbers that matter, like how long a first move takes, need a real iPhone.
+
+### The model changes when iOS updates
+
+You don't ship the model, Apple does, and a point release can change how it answers. That, plus losing over-the-air prompt fixes when I left Expo, is why Sidestep has an eval harness:
+
+- **30 scenarios so far:** studying, work, physical spaces, time pressure, blockers, resume and safety, including a prompt-injection case.
+- **A runner in the Debug build** that you use on a phone in airplane mode.
+- **An `evalscore` command** that scores a run and diffs it against the previous one. Any safety failure exits non-zero.
+
+I don't have a scored run to share in this post, so there are no quality numbers here, only the harness.
+
+## Takeaways for your first Foundation Models app
 
 If you're about to build on Apple's on-device model, this is the short list I'd hand you:
 

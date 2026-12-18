@@ -2,6 +2,22 @@ import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX } from '@content-collections/mdx';
 import rehypePrettyCode from 'rehype-pretty-code';
 import { z } from 'zod';
+import { slugify } from './src/lib/slug';
+
+/** Level-2 headings outside code fences, for the post's table of contents. */
+function headingsOf(markdown: string) {
+  const headings: { id: string; text: string }[] = [];
+  let inFence = false;
+  for (const line of markdown.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+    const match = !inFence && /^##\s+(.+?)\s*$/.exec(line);
+    if (match) {
+      const text = match[1].replace(/[`*_]/g, '');
+      headings.push({ id: slugify(text), text });
+    }
+  }
+  return headings;
+}
 
 /**
  * Blog posts live in src/content/posts/<slug>.mdx. The file name is the slug.
@@ -42,6 +58,7 @@ const posts = defineCollection({
       ...doc,
       slug: doc._meta.path,
       body,
+      headings: headingsOf(doc.content),
       readingMinutes: Math.max(1, Math.round(words / 220)),
     };
   },
