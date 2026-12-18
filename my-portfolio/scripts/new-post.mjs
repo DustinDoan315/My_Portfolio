@@ -36,10 +36,18 @@ date: ${today}
 tags: []
 # app: glimpsed          # optional: links the post and the app page both ways
 # youtubeId: dQw4w9WgXcQ # optional: embeds the matching Dustin Builds video
+# apps: [sidestep]       # optional: more apps the post covers; their icons go on the cover
+# cover: /blog/${slug}/cover.webp # optional: 1200×630 image in public/; without it the cover is generated from the app
+# coverAlt: What the cover shows
 draft: true
 ---
 
 Write the post here. Markdown works, and so does JSX like \`<YouTube id="VIDEO_ID" title="Video title" />\`.
+
+Images and diagrams go in a figure, which adds a caption and click-to-zoom.
+Put image files in \`public/blog/${slug}/\`:
+
+<Figure src="/blog/${slug}/flow.png" alt="What the image shows" width={1600} height={900} caption="One line about it." />
 
 \`\`\`swift
 print("Code blocks are highlighted.")

@@ -1,5 +1,5 @@
 import { Container } from '@/components/Container';
-import { PostList } from '@/components/PostList';
+import { PostGrid } from '@/components/blog/PostCard';
 import { pageMetadata } from '@/lib/metadata';
 import { allTags, postsForTag } from '@/lib/posts';
 import type { Metadata } from 'next';
@@ -40,7 +40,7 @@ export default async function TagPage({ params }: Props) {
         {tag.count} {tag.count === 1 ? 'post' : 'posts'}
       </p>
       <div className="mt-10">
-        <PostList posts={postsForTag(tag.slug)} />
+        <PostGrid posts={postsForTag(tag.slug)} />
       </div>
     </Container>
   );

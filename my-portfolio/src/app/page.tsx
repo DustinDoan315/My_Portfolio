@@ -1,11 +1,11 @@
 import { AppCard } from '@/components/AppCard';
 import { AppIcon } from '@/components/AppIcon';
+import { PostGrid } from '@/components/blog/PostCard';
 import { ContactCta } from '@/components/ContactCta';
 import { Container } from '@/components/Container';
 import { FeaturedProjectCard } from '@/components/FeaturedProjectCard';
 import { HeroShowcase } from '@/components/HeroShowcase';
 import { OssList } from '@/components/OssList';
-import { PostList } from '@/components/PostList';
 import { Section } from '@/components/Section';
 import { StatusPill } from '@/components/StatusPill';
 import { intro, keywords } from '@/content/about';
@@ -168,7 +168,7 @@ export default function HomePage() {
             </Link>
           }
         >
-          <PostList posts={latestPosts} />
+          <PostGrid posts={latestPosts} columns={3} />
         </Section>
       )}
 

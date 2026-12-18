@@ -3,6 +3,7 @@ title: The build changes that get apps rejected, and how to catch them
 description: Purpose strings, prices and privacy promises drift away from what you wrote by the time a build reaches App Review. Here is what I compare before I submit, with real examples from my own apps.
 date: 2026-12-18
 tags: [app-store, release, keelmark]
+apps: [inkly, glimpsed, sidestep, fitthru, copyshape]
 draft: false
 ---
 
@@ -35,6 +36,13 @@ Writing a better sentence took a minute. Finding every place the sentence lived 
 
 The third one is the trap. Back in May I committed the `ios/` folder to keep some native assets in sync. Once `ios/` is in git, EAS builds from it instead of running prebuild, so neither string in app.json reaches the build until you regenerate or edit the native file. You can polish app.json all day and ship the same Info.plist.
 
+<Figure
+  label="Inkly's camera text in three places: app.json and the expo-camera plugin are only copied by prebuild, which EAS skips once ios/ is committed, so the committed Info.plist is what reaches the .ipa."
+  caption="Three places set Inkly's camera text. With ios/ in git, only the committed Info.plist reaches the build."
+>
+  <PurposeStringDiagram />
+</Figure>
+
 The fix commit changed all three places to the same text, one sentence about the feature plus an example:
 
 ```json
@@ -63,6 +71,13 @@ Copyshape is my macOS app for copying text you can't select. It has one in-app p
 - **The StoreKit configuration file:** what Xcode shows you when you test locally.
 - **The sandbox:** what a TestFlight or development build shows when it talks to Apple's test servers.
 - **The review screenshot:** the image you attach to the in-app purchase for App Review.
+
+<Figure
+  label="Copyshape Pro dropped from 12.99 to 7.99 dollars. App Store Connect and the StoreKit file showed 7.99, the sandbox still showed the cached 12.99, and the review screenshot was retaken at 7.99 with a Debug-only price override."
+  caption="One price change, four places that show it."
+>
+  <PriceDriftDiagram />
+</Figure>
 
 I changed the StoreKit file that evening. Fourteen minutes later I was retaking the review screenshot at the new price, and the sandbox was still serving the old one from its cache. I ended up adding a Debug-only setting that makes the paywall show the price I give it, so the screenshot matches the price I'm submitting. Release builds ignore it.
 

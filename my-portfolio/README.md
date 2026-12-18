@@ -39,9 +39,47 @@ date: 2026-12-18
 tags: [Expo, Swift]
 app: glimpsed # optional: links the post and the app page both ways
 youtubeId: abc123 # optional: embeds the matching Dustin Builds video
+apps: [sidestep] # optional: more apps the post covers
+cover: /blog/<slug>/cover.webp # optional: 1200×630 image in public/
+coverAlt: What the cover shows # needed when the cover has text to read
 draft: true # drafts show in `yarn dev` and Vercel previews only
 ---
 ```
+
+Every post has a cover on the blog list and at the top of the post. Without
+`cover`, one is generated from real assets: the app's icon and two of its
+screenshots for `app`, a row of icons when `apps` lists several, or the first
+tag on a gradient when there is no app.
+
+Images and diagrams go in a `<Figure>`, which adds a caption and
+click-to-zoom. Put image files in `public/blog/<slug>/`:
+
+```mdx
+<Figure
+  src="/blog/<slug>/flow.png"
+  alt="What it shows"
+  width={1600}
+  height={900}
+  caption="One line about it."
+/>
+
+<Screenshots
+  caption="Two portrait screenshots side by side"
+  images={[
+    { src: '/apps/glimpsed/1.webp', alt: '…' },
+    { src: '/apps/glimpsed/3.webp', alt: '…' },
+  ]}
+/>
+
+<Figure label="What the diagram shows, for screen readers" caption="…">
+  <OcrBridgeDiagram />
+</Figure>
+```
+
+Diagrams are React components in `src/components/diagrams/`, drawn with the
+site's colours so they work in light and dark mode. Add one there and export it
+from `index.ts` to use it in any post. Code blocks get a language label and a
+copy button, and posts with four or more sections get an "On this page" list.
 
 Code blocks are highlighted at build time in light and dark themes. Each post
 gets its own share card, canonical URL, `BlogPosting` JSON-LD, a sitemap entry

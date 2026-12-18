@@ -36,6 +36,15 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     /** Slug from src/content/apps.ts. The post shows on that app's page. */
     app: z.string().optional(),
+    /** Other app slugs the post covers. Their icons go on the generated cover. */
+    apps: z.array(z.string()).default([]),
+    /**
+     * Cover image under /public, e.g. /blog/<slug>/cover.webp (1200×630 works
+     * best). Without one, the post gets a generated cover from its app.
+     */
+    cover: z.string().optional(),
+    /** Alt text for `cover`. Required when the cover shows something to read. */
+    coverAlt: z.string().optional(),
     /** YouTube video id of the matching Dustin Builds video. */
     youtubeId: z.string().optional(),
     draft: z.boolean().default(false),
