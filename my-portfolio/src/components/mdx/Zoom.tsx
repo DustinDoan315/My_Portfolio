@@ -1,7 +1,7 @@
 'use client';
 
 import { Maximize2, X } from 'lucide-react';
-import { useRef, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 
 /**
  * Click-to-zoom for a figure. The figure itself stays a normal element; a
@@ -24,6 +24,13 @@ export function Zoom({
   zoomed?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+
+  // Leaving the page with the dialog open (Back, a link) unmounts it without a
+  // close event, so drop the scroll lock here too.
+  useEffect(
+    () => () => document.documentElement.classList.remove('zoom-open'),
+    []
+  );
 
   function open() {
     dialog.current?.showModal();

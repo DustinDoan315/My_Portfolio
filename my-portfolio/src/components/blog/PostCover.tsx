@@ -110,20 +110,23 @@ export function PostCover({
     const size = apps.length > 4 ? '12.5cqw' : '15cqw';
     return (
       <div
-        className={`${frame} flex items-center justify-center gap-[3cqw]`}
+        className={frame}
         style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
         aria-hidden
       >
         <Dots />
-        {apps.map((app, i) => (
-          <div
-            key={app.slug}
-            className="relative"
-            style={{ transform: `translateY(${i % 2 ? 3 : -3}cqw)` }}
-          >
-            <CoverIcon app={app} size={size} priority={priority} />
-          </div>
-        ))}
+        {/* cqw resolves against an ancestor container, so spacing lives on an inner element. */}
+        <div className="absolute inset-0 flex items-center justify-center gap-[3cqw]">
+          {apps.map((app, i) => (
+            <div
+              key={app.slug}
+              className="relative"
+              style={{ transform: `translateY(${i % 2 ? 3 : -3}cqw)` }}
+            >
+              <CoverIcon app={app} size={size} priority={priority} />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -131,14 +134,16 @@ export function PostCover({
   // No app: the first tag, set large.
   return (
     <div
-      className={`${frame} flex items-end p-[6cqw]`}
+      className={frame}
       style={{ background: 'linear-gradient(135deg, #4f46e5, #db2777)' }}
       aria-hidden
     >
       <Dots />
-      <span className="relative font-mono text-[8cqw] font-semibold leading-none tracking-tight text-white/90">
-        #{post.tags[0] ?? 'notes'}
-      </span>
+      <div className="absolute inset-0 flex items-end p-[6cqw]">
+        <span className="font-mono text-[8cqw] font-semibold leading-none tracking-tight text-white/90">
+          #{post.tags[0] ?? 'notes'}
+        </span>
+      </div>
     </div>
   );
 }
