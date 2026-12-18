@@ -1,21 +1,21 @@
 ---
-title: Running Vision OCR from a Swift Expo module in Glimpsed
-description: Glimpsed reads the text in your screenshots with Apple's Vision framework inside a small Swift Expo module. Here is the module, the queue that feeds it and the SQLite search on top, with the real code.
+title: 'On-device OCR in Expo: a Swift module for Apple Vision'
+description: How Glimpsed searches screenshots on-device. A Swift Expo module runs Apple Vision, a SQLite queue feeds it, and FTS5 search handles Vietnamese and Japanese.
 date: 2026-12-18
-tags: [expo, swift, ocr, sqlite, on-device-ai]
+tags: [expo, react-native, swift, ocr, sqlite, on-device-ai]
 app: glimpsed
 draft: true
 ---
 
 {/* DRAFT. Shows on Vercel previews and in `yarn dev` only until `draft` is set to false. Find what is left with: grep -n "TODO(content)" */}
 
-Screenshots are where I keep half my life: booking codes, receipts, a tracking number, an address someone sent me once. The camera roll is great at keeping them and terrible at finding them again. You remember the words, not the date. So I built [Glimpsed](/apps/glimpsed), an iPhone app that lets you search your screenshots by the text inside them.
+You remember the words in a screenshot, never the date you took it. A booking code, a receipt, a tracking number, an address someone sent you once: the camera roll keeps them all and gives you no way to find them again. So I built [Glimpsed](/apps/glimpsed), an iPhone app that lets you search your screenshots by the text inside them.
 
 The one rule I set myself was that nothing leaves the phone. No upload, no account, no "we process your images on our secure servers". That rule decided most of the architecture, and it is why the text recognition lives in a small Swift Expo module instead of in JavaScript.
 
 > **TODO(content):** add one real number here, for example how many screenshots are in your own library, or how many a typical Glimpsed user imports. Don't guess one.
 
-This post walks through the whole path, with code from the app: the Swift module, the bridge, the job queue that feeds it, and the SQLite full-text search on top. Glimpsed is built with Expo SDK 58 and React Native 0.88.
+This post walks through the whole path with real code from the app: the Swift module, the bridge, the job queue that feeds it, and the SQLite full-text search on top. Glimpsed is built with Expo SDK 58 and React Native 0.88 and targets iOS 16.4. If you only want the pattern, it is this: send an ID across the bridge, do the heavy work in Swift on a background queue, send back only text, and keep every product decision in TypeScript.
 
 ## Why the OCR isn't in JavaScript
 
@@ -28,7 +28,13 @@ So the split I went with is simple:
 - **Swift:** load the image from Photos, run Vision, return text and line boxes.
 - **JavaScript:** decide what to read and when, store the results, search them.
 
-The image itself never crosses the bridge. Only an asset ID goes in, and only strings and numbers come out.
+The image itself never crosses the bridge. Only an asset ID goes in, and only strings and numbers come out:
+
+```text
+Photos asset ID ──► Swift: PhotoKit image (max 2048 px) ──► Vision text request
+                                                              │
+SQLite FTS5 ◄── TypeScript: queue, fold, index ◄── text + line boxes
+```
 
 > **TODO(content):** if you tried a JavaScript OCR library or a cloud API before Vision, say which one and what happened (time per screenshot, memory, accuracy). Leave this out if you went straight to Vision.
 
@@ -149,13 +155,13 @@ static func makeRequest() -> VNRecognizeTextRequest {
 
 I use `.accurate` rather than `.fast`. This runs in the background, so I'd rather wait a little longer per screenshot and get booking codes right.
 
-Languages were the part I got wrong first. Vision only reads scripts you ask for. My first version asked for English and Vietnamese, which is what I read every day (Vision calls Vietnamese `vi-VT`, not `vi-VN`). That worked until a screenshot had Japanese on it: Vision returned Latin-letter guesses instead of Japanese. The fix has two parts. The language list now starts with the phone's own languages that Vision supports, with English and Vietnamese always added at the end. And `automaticallyDetectsLanguage` lets Vision choose the right model per image, because without it Vision reads with the first language's model only.
+Languages were the part I got wrong first. Vision only reads scripts you ask for. My first version asked for English and Vietnamese, which is what I read every day (Vision calls Vietnamese `vi-VT`, not `vi-VN`). That worked until a screenshot had Japanese on it: Vision returned Latin-letter guesses instead of Japanese. The fix has two parts. The language list now starts with the phone's own languages that Vision supports, with English and Vietnamese always added at the end. And `automaticallyDetectsLanguage` (iOS 16 and later) lets Vision choose the right model per image, because without it Vision reads with the first language's model only.
 
 > **TODO(content):** check this paragraph against your memory of how the Japanese bug was found (a user report, your own test, a review). Adjust the story if it went differently.
 
 ## Coordinates: Vision is upside down
 
-Vision returns each line with a bounding box normalized to 0…1, but with the origin at the bottom left. UIKit, React Native and every person's brain put it at the top left. I convert once, in Swift, so nothing above the bridge has to think about it:
+Vision returns each line with a bounding box normalized to 0…1, but with the origin at the bottom left. UIKit and React Native put it at the top left. I convert once, in Swift, so nothing above the bridge has to think about it:
 
 ```swift
 var lines: [[String: Any]] = []
@@ -286,7 +292,7 @@ A few rules keep it honest:
 - **Claiming a job** happens in an exclusive transaction that marks it running and counts the attempt, so one job is never read twice.
 - **Finishing a job** writes the OCR text, the line boxes, the item's key and the search text in one transaction. If the screenshot changed while Vision was reading it, the write is skipped.
 - **A force quit** can leave a job marked running. On the next start it goes back to pending, unless it already used all three attempts, in which case it is marked failed so a screenshot that crashes recognition can't crash-loop the app.
-- **iCloud and missing** screenshots don't retry automatically. They wait for the person to tap retry, which is also the only time network access is allowed.
+- **iCloud and missing** screenshots don't retry automatically. They wait for the person to tap retry. Only that retry may download from iCloud; background indexing never does.
 - **The 100 ms pause** between screenshots is there so the UI thread gets room to breathe during a long run.
 
 ## Search: SQLite FTS5, folded
@@ -311,9 +317,9 @@ export function foldText(text: string) {
 }
 ```
 
-Decompose, drop the accent marks, compose again, and map `đ` to `d` by hand because it isn't an accent mark at all. Japanese voicing marks are kept so ガ doesn't turn into カ. And note the comment: Hermes ignores a negated Unicode property class, so the regex is written in a form Hermes gets right. Test your regexes on Hermes, not only in Node.
+Decompose, drop the accent marks, compose again, and map `đ` to `d` by hand because it isn't an accent mark at all. Japanese voicing marks are kept so ガ doesn't turn into カ. And note the comment: Hermes ignores a negated property class like `[^\P{M}]` and keeps every mark, so the regex uses a plain `\p{M}` with a callback instead. Unit tests in Node run on V8 and won't catch that, so check text code like this on a device too.
 
-Japanese and Chinese have a second problem: no spaces between words, while FTS5's default tokenizer splits on spaces. Glimpsed puts a space around every one of those characters before indexing, and searches them as an ordered phrase, so 成田 finds 東京成田空港.
+Japanese and Chinese have a second problem: no spaces between words, while FTS5's default tokenizer only splits words at spaces and punctuation. Glimpsed puts a space around every one of those characters before indexing, and searches them as an ordered phrase, so 成田 finds 東京成田空港.
 
 The query itself is never passed to FTS5 raw. Every term is quoted and prefix-matched, so a pasted `"`, `*`, `NEAR` or `-` can't break the query or change its meaning:
 
@@ -339,7 +345,15 @@ export function buildMatchQuery(input: string) {
 
 Looking back at the code, the pattern I'd repeat on any app like this is to **version everything you derive**. Glimpsed has three separate version numbers: one for how screenshots are read, one for how lines are put in reading order, and one for how search text is built. The last two have already been bumped to fix real problems (status bar text in the saved text, Japanese search), and each fix reached every existing user with a one-line change. Better still, they rebuild from what is already saved, without reading a single screenshot again. The first one hasn't needed a bump yet, but the day it does, re-reading every library is one line away.
 
-The other lesson is about where the bridge goes. Put it where the data is smallest. An asset ID in, text and boxes out. Everything heavy stays on one side of the bridge, and everything that needs product decisions (what to read, when, what to retry, how to search) stays in TypeScript, where I can test it with plain Node tests and change it without a native rebuild.
+The other lesson is about where the bridge goes. Put it where the data is smallest: an asset ID in, text and boxes out. Everything heavy stays on one side of the bridge, and everything that needs product decisions (what to read, when, what to retry, how to search) stays in TypeScript, where I can test it with plain Node tests and change it without a native rebuild.
+
+If you are about to write your own Expo module for heavy native work, this is the short checklist I'd hand you:
+
+- **`AsyncFunction` plus `runOnQueue`:** keep the work off the JavaScript thread, at a priority that lets scrolling win.
+- **Small results:** pass IDs and return strings and numbers, never image data.
+- **A status union, not exceptions:** return `missing`, `icloud` or `failed` so the caller can decide what to do with each.
+- **`requireOptionalNativeModule`:** builds without the module, or with an older version of it, keep running.
+- **Idempotent jobs in SQLite:** key each job by what it read, so restarts and repeats are free.
 
 > **TODO(content):** add what you would do differently if you started Glimpsed today, in your own words. One or two honest points are better than a list.
 
