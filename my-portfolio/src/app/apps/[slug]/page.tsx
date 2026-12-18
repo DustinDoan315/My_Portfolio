@@ -1,10 +1,14 @@
 import { AppStoreButton, GooglePlayButton } from '@/components/AppStoreButton';
 import { Container } from '@/components/Container';
+import { PostList } from '@/components/PostList';
 import { appStoreUrl, apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
+import { postsForApp } from '@/lib/posts';
 import { Github } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppHeader } from './AppHeader';
 
@@ -17,12 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug);
   if (!app) return {};
   return {
-    title: `${app.name}: ${app.subtitle}`,
-    description: app.pitch,
-    openGraph: {
+    ...pageMetadata({
       title: `${app.name}: ${app.subtitle}`,
       description: app.pitch,
-    },
+      path: `/apps/${app.slug}`,
+      image: `/apps/${app.slug}/opengraph-image`,
+    }),
     ...(app.appStoreId && {
       itunes: { appId: app.appStoreId },
     }),
@@ -34,6 +38,7 @@ export default async function AppPage({ params }: Props) {
   if (!app) notFound();
 
   const storeUrl = appStoreUrl(app);
+  const notes = postsForApp(app.slug);
   const shot =
     app.screenshotOrientation === 'landscape'
       ? {
@@ -117,11 +122,19 @@ export default async function AppPage({ params }: Props) {
             <h2 className="mb-2 font-medium text-muted">Platforms</h2>
             <p>{app.platforms.join(', ')}</p>
           </div>
-          {app.privacyUrl && (
-            <div>
-              <h2 className="mb-2 font-medium text-muted">Legal & help</h2>
-              <ul className="space-y-1.5">
-                <li>
+          <div>
+            <h2 className="mb-2 font-medium text-muted">Legal & help</h2>
+            <ul className="space-y-1.5">
+              <li>
+                <Link
+                  href={`/apps/${app.slug}/support`}
+                  className="text-accent hover:underline"
+                >
+                  Support
+                </Link>
+              </li>
+              <li>
+                {app.privacyUrl ? (
                   <a
                     href={app.privacyUrl}
                     target="_blank"
@@ -129,23 +142,19 @@ export default async function AppPage({ params }: Props) {
                     className="text-accent hover:underline"
                   >
                     Privacy policy ↗
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
-                </li>
-                <li>
-                  <a
-                    href={app.supportUrl ?? `/apps/${app.slug}/support`}
-                    {...(app.supportUrl && {
-                      target: '_blank',
-                      rel: 'noopener noreferrer',
-                    })}
+                ) : (
+                  <Link
+                    href={`/apps/${app.slug}/privacy`}
                     className="text-accent hover:underline"
                   >
-                    Support{app.supportUrl ? ' ↗' : ''}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          )}
+                    Privacy policy
+                  </Link>
+                )}
+              </li>
+            </ul>
+          </div>
           {app.version && (
             <div>
               <h2 className="mb-2 font-medium text-muted">Version</h2>
@@ -184,6 +193,15 @@ export default async function AppPage({ params }: Props) {
               ))}
         </div>
       </section>
+
+      {notes.length > 0 && (
+        <section className="mt-16">
+          <h2 className="mb-4 text-xl font-semibold tracking-tight">
+            Notes on building {app.name}
+          </h2>
+          <PostList posts={notes} />
+        </section>
+      )}
     </Container>
   );
 }

@@ -12,9 +12,9 @@ export function ContactCta() {
             Have an app in mind?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
-            I&apos;m open to freelance projects and full-time roles where
-            shipping quality mobile software is the job. Tell me what you are
-            building.
+            I take on a few freelance projects alongside my own apps: iOS and
+            React Native, from first build to App Store release. Tell me what
+            you are building.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link

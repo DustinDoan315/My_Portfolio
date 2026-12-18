@@ -70,13 +70,10 @@ export async function siteOg(liveCount: number) {
             lineHeight: 1,
           }}
         >
-          {site.headline.replace(/smarter with AI\.$/, '')}
-          {site.headline.endsWith('smarter with AI.') && (
-            <span style={{ color: '#4f46e5' }}>smarter with AI.</span>
-          )}
+          {site.headline}
         </div>
         <div style={{ marginTop: 28, fontSize: 32, color: '#6e6e73' }}>
-          {`${site.name} · ${liveCount} apps live on the App Store and Google Play`}
+          {`${site.name} · ${site.role} · ${liveCount} apps live`}
         </div>
       </div>
     </div>
@@ -140,6 +137,46 @@ export async function appOg(app: App) {
       >
         <span>{app.pitch}</span>
         <span style={{ color: '#6e6e73' }}>{STATUS_LABEL[app.status]}</span>
+      </div>
+    </div>
+  );
+}
+
+export async function postOg(post: { title: string; date: Date }) {
+  const avatar = await publicDataUri(site.avatar, 'image/jpeg');
+  return (
+    <div style={frame}>
+      <div
+        style={{ fontSize: 28, color: '#6e6e73' }}
+      >{`${site.name} · Blog`}</div>
+      <div
+        style={{
+          display: 'flex',
+          fontSize: post.title.length > 60 ? 64 : 76,
+          fontWeight: 700,
+          letterSpacing: -2,
+          lineHeight: 1.08,
+        }}
+      >
+        {post.title}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatar}
+          width={64}
+          height={64}
+          style={{ borderRadius: 32 }}
+          alt=""
+        />
+        <div style={{ fontSize: 28, color: '#6e6e73' }}>
+          {post.date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC',
+          })}
+        </div>
       </div>
     </div>
   );

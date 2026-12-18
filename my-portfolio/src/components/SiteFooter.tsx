@@ -1,4 +1,5 @@
 import { nav, site } from '@/content/site';
+import { showBlogInNav } from '@/lib/posts';
 import Link from 'next/link';
 import { Container } from './Container';
 
@@ -17,13 +18,15 @@ export function SiteFooter() {
         </div>
         <div className="flex gap-12">
           <ul className="space-y-2">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link className="hover:text-fg" href={item.href}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            {nav
+              .filter((item) => showBlogInNav || item.href !== '/blog')
+              .map((item) => (
+                <li key={item.href}>
+                  <Link className="hover:text-fg" href={item.href}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
           <ul className="space-y-2">
             {site.socials.map((s) => (

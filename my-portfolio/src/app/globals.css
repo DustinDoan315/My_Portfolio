@@ -13,6 +13,8 @@
   --accent-2: 219 39 119;
   --live: 22 163 74;
   --review: 217 119 6;
+  /* Darker green for small text: 4.5:1 or better on --bg. */
+  --live-text: 21 128 61;
   color-scheme: light;
 }
 
@@ -28,6 +30,7 @@
     --accent-2: 244 114 182;
     --live: 74 222 128;
     --review: 251 191 36;
+    --live-text: 74 222 128;
     color-scheme: dark;
   }
 }
@@ -68,17 +71,6 @@ body {
     );
 }
 
-.text-gradient {
-  background: linear-gradient(
-    100deg,
-    rgb(var(--accent)) 10%,
-    rgb(var(--accent-2)) 90%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 ::selection {
   background: rgb(var(--accent) / 0.2);
 }
@@ -100,4 +92,84 @@ body {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* Blog post body. Kept small on purpose: no typography plugin needed. */
+.post-body {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: rgb(var(--text) / 0.88);
+}
+.post-body > * + * {
+  margin-top: 1.25em;
+}
+.post-body h2 {
+  margin-top: 2.2em;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--text));
+}
+.post-body h3 {
+  margin-top: 1.8em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: rgb(var(--text));
+}
+.post-body a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.post-body ul,
+.post-body ol {
+  padding-left: 1.4em;
+}
+.post-body ul {
+  list-style: disc;
+}
+.post-body ol {
+  list-style: decimal;
+}
+.post-body li + li {
+  margin-top: 0.4em;
+}
+.post-body blockquote {
+  border-left: 3px solid rgb(var(--border));
+  padding-left: 1em;
+  color: rgb(var(--muted));
+}
+.post-body strong {
+  color: rgb(var(--text));
+}
+.post-body :not(pre) > code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  padding: 0.15em 0.35em;
+  border-radius: 6px;
+  background: rgb(var(--surface-2));
+}
+.post-body pre {
+  overflow-x: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(var(--border));
+  border-radius: 14px;
+  background: rgb(var(--surface));
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.post-body pre code {
+  display: grid;
+}
+
+/* rehype-pretty-code: pick the Shiki theme that matches the colour scheme. */
+.post-body pre span[style] {
+  color: var(--shiki-light);
+}
+@media (prefers-color-scheme: dark) {
+  .post-body pre span[style] {
+    color: var(--shiki-dark);
+  }
 }

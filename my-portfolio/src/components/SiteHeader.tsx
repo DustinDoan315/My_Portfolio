@@ -1,4 +1,5 @@
 import { nav, site } from '@/content/site';
+import { showBlogInNav } from '@/lib/posts';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Container } from './Container';
@@ -25,8 +26,17 @@ export function SiteHeader() {
         <nav className="flex items-center gap-4 text-sm text-muted sm:gap-6">
           {nav
             .filter((item) => item.href !== '/contact')
+            .filter((item) => showBlogInNav || item.href !== '/blog')
             .map((item) => (
-              <NavLink key={item.href} href={item.href}>
+              <NavLink
+                key={item.href}
+                href={item.href}
+                className={
+                  showBlogInNav && item.href === '/open-source'
+                    ? 'hidden sm:inline'
+                    : undefined
+                }
+              >
                 {item.label}
               </NavLink>
             ))}

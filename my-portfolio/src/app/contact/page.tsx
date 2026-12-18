@@ -2,13 +2,14 @@ import { ContactPanel } from '@/components/ContactPanel';
 import { Container } from '@/components/Container';
 import { Section } from '@/components/Section';
 import { site } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
 import { Bot, Smartphone, Wrench } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Contact',
-  description: `Get in touch with ${site.name}, ${site.role}.`,
-};
+  description: `Work with ${site.name}, ${site.role}, on a freelance app project.`,
+  path: '/contact',
+});
 
 const offers = [
   {
@@ -37,11 +38,10 @@ export default function ContactPage() {
             Contact
           </p>
           <h1 className="text-display max-w-3xl">
-            Let&apos;s build something{' '}
-            <span className="text-gradient">people use.</span>
+            Let&apos;s build something people use.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            Open to freelance projects and full-time mobile roles. Send a few
+            I take on a few freelance app projects alongside my own. Send a few
             lines about what you are building and I will get back to you.
           </p>
         </Container>

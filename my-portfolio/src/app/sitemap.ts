@@ -1,5 +1,6 @@
 import { apps } from '@/content/apps';
 import { site } from '@/content/site';
+import { allTags, posts } from '@/lib/posts';
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -35,5 +36,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : []),
   ]);
 
-  return [...staticPages, ...appPages];
+  // Drafts are noindex, so only published posts (and the blog index once it
+  // has any) go in the sitemap.
+  const published = posts.filter((p) => !p.draft);
+  const blogPages = published.length
+    ? [
+        {
+          url: url('/blog'),
+          lastModified: published[0].updated ?? published[0].date,
+          changeFrequency: 'weekly' as const,
+          priority: 0.8,
+        },
+        ...published.map((p) => ({
+          url: url(`/blog/${p.slug}`),
+          lastModified: p.updated ?? p.date,
+          changeFrequency: 'yearly' as const,
+          priority: 0.7,
+        })),
+        ...allTags(published).map((t) => ({
+          url: url(`/blog/tags/${t.slug}`),
+          changeFrequency: 'weekly' as const,
+          priority: 0.4,
+        })),
+      ]
+    : [];
+
+  return [...staticPages, ...blogPages, ...appPages];
 }
