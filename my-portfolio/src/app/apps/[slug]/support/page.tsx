@@ -2,6 +2,7 @@ import { Container } from '@/components/Container';
 import { CopyButton } from '@/components/CopyButton';
 import { apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AppHeader } from '../AppHeader';
@@ -14,10 +15,12 @@ export const generateStaticParams = () => apps.map((a) => ({ slug: a.slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug);
   return app
-    ? {
+    ? pageMetadata({
         title: `${app.name} Support`,
         description: `Get help with ${app.name}: contact the developer, report a bug or suggest a feature.`,
-      }
+        path: `/apps/${app.slug}/support`,
+        image: `/apps/${app.slug}/opengraph-image`,
+      })
     : {};
 }
 

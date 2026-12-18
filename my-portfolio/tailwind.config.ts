@@ -16,6 +16,7 @@ const config: Config = {
         accent: token('accent'),
         'accent-2': token('accent-2'),
         live: token('live'),
+        'live-text': token('live-text'),
         review: token('review'),
       },
       fontFamily: {

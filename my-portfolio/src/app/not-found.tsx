@@ -8,9 +8,7 @@ export default function NotFound() {
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
           Error 404
         </p>
-        <h1 className="text-display">
-          Nothing <span className="text-gradient">here.</span>
-        </h1>
+        <h1 className="text-display">Nothing here.</h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
           This page moved or never existed. The apps are still where you left
           them.

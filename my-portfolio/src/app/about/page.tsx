@@ -11,31 +11,32 @@ import {
   toolbox,
 } from '@/content/about';
 import { apps, appsByStatus } from '@/content/apps';
-import { totalStars } from '@/content/oss';
-import { site } from '@/content/site';
+import { site, youtube } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
+import { posts } from '@/lib/posts';
 import {
   Bot,
   CalendarDays,
   Hammer,
   Layers,
   MapPin,
+  PenLine,
   Rocket,
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Star,
   Store,
   UserRound,
   Wrench,
 } from 'lucide-react';
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'About',
-  description: `About ${site.name}, ${site.role} in ${site.location}.`,
-};
+  description: `About ${site.name}, an indie ${site.role} in ${site.location}: apps, open source and the story behind them.`,
+  path: '/about',
+});
 
 const principleIcons = [Rocket, Sparkles, ShieldCheck];
 const highlightIcons = { apps: Smartphone, solo: UserRound, ai: Bot };
@@ -66,7 +67,11 @@ export default function AboutPage() {
       value: String(apps.length - live.length),
       label: 'more on the workbench',
     },
-    { icon: Star, value: String(totalStars), label: 'GitHub stars' },
+    {
+      icon: PenLine,
+      value: String(posts.length),
+      label: posts.length === 1 ? 'post on the blog' : 'posts on the blog',
+    },
   ];
 
   return (
@@ -77,9 +82,7 @@ export default function AboutPage() {
             <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
               About
             </p>
-            <h1 className="text-display">
-              Hi, I&apos;m <span className="text-gradient">Dustin.</span>
-            </h1>
+            <h1 className="text-display">Hi, I&apos;m Dustin.</h1>
             <p className="mt-4 inline-flex items-center gap-1.5 text-muted">
               <MapPin className="h-4 w-4" aria-hidden />
               {site.role} · {site.location}
@@ -135,12 +138,14 @@ export default function AboutPage() {
               >
                 See what I&apos;ve shipped
               </Link>
-              <Link
-                href="/contact"
+              <a
+                href={youtube.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="rounded-full border border-line bg-surface/60 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
               >
-                Get in touch
-              </Link>
+                Watch {youtube.name}
+              </a>
             </div>
           </div>
 
@@ -162,9 +167,9 @@ export default function AboutPage() {
                   <p className="text-sm text-muted">
                     {site.legalName} · @{site.handle}
                   </p>
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-live">
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-live-text">
                     <span className="h-1.5 w-1.5 rounded-full bg-live" />
-                    Open to work
+                    Open to freelance projects
                   </p>
                 </div>
               </div>
@@ -185,12 +190,16 @@ export default function AboutPage() {
                 {facts.map(({ icon: Icon, value, label }) => (
                   <div key={label} className="rounded-2xl bg-surface-2 p-4">
                     <Icon className="h-4 w-4 text-muted" aria-hidden />
-                    <dd className="mt-3 text-2xl font-bold tracking-tight">
-                      {value}
-                    </dd>
-                    <dt className="mt-0.5 text-xs leading-snug text-muted">
-                      {label}
-                    </dt>
+                    {/* Label first in the DOM so screen readers say
+                        "years building mobile apps, 5"; the value shows on top. */}
+                    <div className="mt-3 flex flex-col-reverse">
+                      <dt className="mt-0.5 text-xs leading-snug text-muted">
+                        {label}
+                      </dt>
+                      <dd className="text-2xl font-bold tracking-tight">
+                        {value}
+                      </dd>
+                    </div>
                   </div>
                 ))}
               </dl>

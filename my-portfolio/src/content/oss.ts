@@ -31,7 +31,7 @@ export const featuredProjects: FeaturedProject[] = [
     name: 'Copyshape Community',
     tagline: 'Copy text you can’t select, from anywhere on your Mac.',
     description:
-      'Press a shortcut, draw a box over a video, image, PDF, slide or app, and the text inside lands on your clipboard. QR codes and barcodes work too.',
+      'Press a shortcut, draw a box over a video, image, PDF, slide or app, and the text inside lands on your clipboard. QR codes and barcodes work too. This open-source build is available now; the App Store version is in review.',
     badge: 'MIT · Open source',
     language: 'Swift',
     stars: 1,

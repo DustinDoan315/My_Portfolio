@@ -13,13 +13,13 @@ export const timeline: Role[] = [];
 
 /** Short intro. Wrap words in **double asterisks** to highlight them. */
 export const intro =
-  "I'm a **mobile developer** and **AI enthusiast** in Hồ Chí Minh City. I've spent **5 years** turning coffee into apps for **iOS and Android**, and these days I ship my own.";
+  "I'm an **iOS & React Native developer** in Hồ Chí Minh City. I've built mobile apps for **5 years**, and these days I ship **my own**: on the App Store, in the open, and on video as **Dustin Builds**.";
 
 export const keywords = [
   'SwiftUI',
   'React Native',
   'On-device AI',
-  'Solo founder mindset',
+  'Building in public',
   'Privacy first',
 ];
 

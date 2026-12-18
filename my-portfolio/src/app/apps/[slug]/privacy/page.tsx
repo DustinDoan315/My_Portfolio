@@ -1,6 +1,7 @@
 import { Container } from '@/components/Container';
 import { apps, getApp } from '@/content/apps';
 import { site } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { AppHeader } from '../AppHeader';
@@ -14,8 +15,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug);
   if (!app) return {};
   return {
-    title: `${app.name} Privacy Policy`,
-    description: `How ${app.name} handles your data.`,
+    ...pageMetadata({
+      title: `${app.name} Privacy Policy`,
+      description: `How ${app.name} handles your data.`,
+      path: `/apps/${app.slug}/privacy`,
+      image: `/apps/${app.slug}/opengraph-image`,
+    }),
     // Keep unreviewed drafts out of search results.
     robots: app.privacy.reviewed ? undefined : { index: false },
   };

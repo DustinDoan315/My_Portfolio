@@ -1,3 +1,4 @@
+import { withContentCollections } from '@content-collections/next';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -6,10 +7,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/projects/:path*', destination: '/apps', permanent: true },
-      { source: '/blogs/:path*', destination: '/', permanent: true },
+      // The old filler posts are gone; send their URLs to the new blog.
+      { source: '/blogs/:path*', destination: '/blog', permanent: true },
       { source: '/tools/:path*', destination: '/', permanent: true },
     ];
   },
 };
 
-export default nextConfig;
+// withContentCollections must stay the outermost wrapper.
+export default withContentCollections(nextConfig);

@@ -16,22 +16,20 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
-const description = `${site.name} is a ${site.role.toLowerCase().replace('ai', 'AI')} building and shipping original apps for iOS, Android and macOS.`;
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} · ${site.role}`,
     template: `%s · ${site.name}`,
   },
-  description,
+  description: site.description,
   authors: [{ name: site.name, url: site.url }],
   openGraph: {
     type: 'website',
     siteName: site.name,
     title: `${site.name} · ${site.role}`,
-    description,
-    url: site.url,
+    description: site.description,
+    url: '/',
     locale: 'en_US',
   },
   twitter: { card: 'summary_large_image', creator: '@dustin_doan_315' },
@@ -52,6 +50,8 @@ const personJsonLd = {
   name: site.name,
   jobTitle: site.role,
   url: site.url,
+  image: `${site.url}${site.avatar}`,
+  description: site.description,
   email: `mailto:${site.email}`,
   address: {
     '@type': 'PostalAddress',
@@ -59,6 +59,15 @@ const personJsonLd = {
     addressCountry: 'VN',
   },
   sameAs: site.socials.map((s) => s.href),
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  author: { '@type': 'Person', name: site.name, url: site.url },
 };
 
 export default function RootLayout({
@@ -70,6 +79,10 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <a
           href="#main"

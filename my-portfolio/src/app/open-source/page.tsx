@@ -10,14 +10,15 @@ import {
   type OssProject,
 } from '@/content/oss';
 import { site } from '@/content/site';
+import { pageMetadata } from '@/lib/metadata';
 import { ArrowUpRight, Github, Package, Star } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Open Source',
   description:
     'Mac apps, developer tools, React Native libraries and starter kits by Dustin Doan.',
-};
+  path: '/open-source',
+});
 
 const github = site.socials.find((s) => s.label === 'GitHub')!.href;
 
@@ -90,8 +91,7 @@ export default function OpenSourcePage() {
             Open source
           </p>
           <h1 className="text-display max-w-3xl">
-            Built in the open,{' '}
-            <span className="text-gradient">shared for free.</span>
+            Built in the open, shared for free.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
             Tools and libraries that came out of shipping my own apps. If one

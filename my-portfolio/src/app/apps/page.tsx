@@ -2,13 +2,14 @@ import { AppCard } from '@/components/AppCard';
 import { Container } from '@/components/Container';
 import { Section } from '@/components/Section';
 import { appsByStatus, STATUS_LABEL, type AppStatus } from '@/content/apps';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Apps',
   description:
     'iOS, Android and macOS apps designed, built and shipped by Dustin Doan.',
-};
+  path: '/apps',
+});
 
 const groups: AppStatus[] = ['live', 'in-review', 'in-development'];
 

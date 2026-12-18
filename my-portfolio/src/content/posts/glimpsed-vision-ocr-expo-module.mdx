@@ -1,0 +1,39 @@
+---
+title: Running Vision OCR from a Swift Expo module in Glimpsed
+description: Why Glimpsed recognises screenshot text in a small Swift module instead of JavaScript, and what the bridge looks like.
+date: 2026-12-18
+tags: [expo, swift, ocr, on-device-ai]
+app: glimpsed
+draft: true
+---
+
+{/* DRAFT OUTLINE. Shows in `yarn dev` only until `draft` is set to false. Replace every TODO. */}
+
+TODO: one paragraph on the problem. Thousands of screenshots, searched by the words inside them, without uploading anything.
+
+## Why not do OCR in JavaScript
+
+TODO: what you tried or ruled out, with numbers (time per screenshot, memory, battery).
+
+## The Swift module
+
+TODO: the real module code. The block below only shows how code renders on the blog.
+
+```swift
+import ExpoModulesCore
+import Vision
+
+public class TextRecognitionModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("TextRecognition")
+  }
+}
+```
+
+## Indexing and search
+
+TODO: where the text goes (SQLite) and how search works.
+
+## What I'd do differently
+
+TODO

@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
-export const alt = 'App preview';
+export const alt = 'App icon, name and status';
 export const generateStaticParams = () => apps.map((a) => ({ slug: a.slug }));
 
 export default async function Image({
