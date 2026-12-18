@@ -111,6 +111,10 @@ body {
   letter-spacing: -0.02em;
   color: rgb(var(--text));
 }
+.post-body h2,
+.post-body h3 {
+  scroll-margin-top: 5rem;
+}
 .post-body h3 {
   margin-top: 1.8em;
   font-size: 1.2rem;
@@ -136,9 +140,11 @@ body {
   margin-top: 0.4em;
 }
 .post-body blockquote {
-  border-left: 3px solid rgb(var(--border));
-  padding-left: 1em;
-  color: rgb(var(--muted));
+  border-left: 3px solid rgb(var(--accent));
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: rgb(var(--surface));
+  padding: 0.85em 1.1em;
+  color: rgb(var(--text));
 }
 .post-body strong {
   color: rgb(var(--text));

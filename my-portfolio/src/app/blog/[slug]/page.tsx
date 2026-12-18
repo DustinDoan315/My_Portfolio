@@ -6,10 +6,12 @@ import { getApp } from '@/content/apps';
 import { site, youtube } from '@/content/site';
 import { pageMetadata } from '@/lib/metadata';
 import { formatDate, getPost, posts } from '@/lib/posts';
+import { slugify } from '@/lib/slug';
 import { MDXContent } from '@content-collections/mdx/react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Children, isValidElement, type ReactNode } from 'react';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,6 +36,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Plain text of rendered MDX children, so ids match the ones built from the source. */
+function textOf(node: ReactNode): string {
+  return Children.toArray(node)
+    .map((child) => {
+      if (typeof child === 'string' || typeof child === 'number') return String(child);
+      if (isValidElement<{ children?: ReactNode }>(child)) return textOf(child.props.children);
+      return '';
+    })
+    .join('');
+}
+
 /** Links inside posts: same-site links stay client-side, others open a new tab. */
 const components = {
   a: ({ href = '', ...props }: React.ComponentProps<'a'>) =>
@@ -42,6 +55,16 @@ const components = {
     ) : (
       <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
     ),
+  h2: ({ children, ...props }: React.ComponentProps<'h2'>) => (
+    <h2 id={slugify(textOf(children))} {...props}>
+      {children}
+    </h2>
+  ),
+  h3: ({ children, ...props }: React.ComponentProps<'h3'>) => (
+    <h3 id={slugify(textOf(children))} {...props}>
+      {children}
+    </h3>
+  ),
   YouTube: YouTubeEmbed,
 };
 
@@ -95,6 +118,24 @@ export default async function PostPage({ params }: Props) {
           <div className="mt-8">
             <YouTubeEmbed id={post.youtubeId} title={post.title} />
           </div>
+        )}
+
+        {post.headings.length >= 4 && (
+          <nav
+            aria-label="On this page"
+            className="mt-8 rounded-2xl border border-line bg-surface px-5 py-4"
+          >
+            <p className="text-sm font-medium tracking-tight">On this page</p>
+            <ol className="mt-2 space-y-1 text-[15px]">
+              {post.headings.map((h) => (
+                <li key={h.id}>
+                  <a href={`#${h.id}`} className="text-muted hover:text-fg">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         )}
 
         <div className="post-body mt-10">
