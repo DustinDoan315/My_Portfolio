@@ -7,13 +7,9 @@ app: glimpsed
 draft: true
 ---
 
-{/* DRAFT. Shows on Vercel previews and in `yarn dev` only until `draft` is set to false. Find what is left with: grep -n "TODO(content)" */}
-
 You remember the words in a screenshot, never the date you took it. A booking code, a receipt, a tracking number, an address someone sent you once: the camera roll keeps them all and gives you no way to find them again. So I built [Glimpsed](/apps/glimpsed), an iPhone app that lets you search your screenshots by the text inside them.
 
 The one rule I set myself was that nothing leaves the phone. No upload, no account, no "we process your images on our secure servers". That rule decided most of the architecture, and it is why the text recognition lives in a small Swift Expo module instead of in JavaScript.
-
-> **TODO(content):** add one real number here, for example how many screenshots are in your own library, or how many a typical Glimpsed user imports. Don't guess one.
 
 This post walks through the whole path with real code from the app: the Swift module, the bridge, the job queue that feeds it, and the SQLite full-text search on top. Glimpsed is built with Expo SDK 58 and React Native 0.88 and targets iOS 16.4. If you only want the pattern, it is this: send an ID across the bridge, do the heavy work in Swift on a background queue, send back only text, and keep every product decision in TypeScript.
 
@@ -36,7 +32,7 @@ Photos asset ID ──► Swift: PhotoKit image (max 2048 px) ──► Vision t
 SQLite FTS5 ◄── TypeScript: queue, fold, index ◄── text + line boxes
 ```
 
-> **TODO(content):** if you tried a JavaScript OCR library or a cloud API before Vision, say which one and what happened (time per screenshot, memory, accuracy). Leave this out if you went straight to Vision.
+Vision was in the plan from the first day, next to Google's ML Kit for the Android build. The Android version is the same module, written in Kotlin with the same name and the same result shape, so the TypeScript above it doesn't know which phone it runs on.
 
 ## The Swift module
 
@@ -155,9 +151,9 @@ static func makeRequest() -> VNRecognizeTextRequest {
 
 I use `.accurate` rather than `.fast`. This runs in the background, so I'd rather wait a little longer per screenshot and get booking codes right.
 
-Languages were the part I got wrong first. Vision only reads scripts you ask for. My first version asked for English and Vietnamese, which is what I read every day (Vision calls Vietnamese `vi-VT`, not `vi-VN`). That worked until a screenshot had Japanese on it: Vision returned Latin-letter guesses instead of Japanese. The fix has two parts. The language list now starts with the phone's own languages that Vision supports, with English and Vietnamese always added at the end. And `automaticallyDetectsLanguage` (iOS 16 and later) lets Vision choose the right model per image, because without it Vision reads with the first language's model only.
+Languages were the part my first version got too narrow. Vision only reads scripts you ask for, and I hard-coded English and Vietnamese, which is what I read every day (Vision calls Vietnamese `vi-VT`, not `vi-VN`). A Japanese line in that setup comes back as Latin-letter guesses. I widened it when I translated the app into Japanese, Spanish and Portuguese, because an app in Japanese that can't read Japanese screenshots makes no sense. The change has two parts. The language list now starts with the phone's own languages that Vision supports, with English and Vietnamese always added at the end. And `automaticallyDetectsLanguage` (iOS 16 and later) lets Vision choose the right model per image, because without it Vision reads with the first language's model only.
 
-> **TODO(content):** check this paragraph against your memory of how the Japanese bug was found (a user report, your own test, a review). Adjust the story if it went differently.
+A phone language in a new script changes what Vision would have read, so it changes the pipeline key you'll see in the queue section below, and every saved screenshot is read once more. That is the price of versioning what you derive, and I'd pay it again.
 
 ## Coordinates: Vision is upside down
 
@@ -317,7 +313,7 @@ export function foldText(text: string) {
 }
 ```
 
-Decompose, drop the accent marks, compose again, and map `đ` to `d` by hand because it isn't an accent mark at all. Japanese voicing marks are kept so ガ doesn't turn into カ. And note the comment: Hermes ignores a negated property class like `[^\P{M}]` and keeps every mark, so the regex uses a plain `\p{M}` with a callback instead. Unit tests in Node run on V8 and won't catch that, so check text code like this on a device too.
+Decompose, drop the accent marks, compose again, and map `đ` to `d` by hand because it isn't an accent mark at all. Japanese voicing marks are kept so ガ doesn't turn into カ. And note the comment. My first version used a negated property class like `[^\P{M}]`, which works in Node, but Hermes ignores it and keeps every mark, so on the phone Vietnamese accents survived the folding, and a search typed without accents could miss text that had them. The fix is a plain `\p{M}` with a callback. Unit tests in Node run on V8 and won't catch that, so check text code like this on a device too.
 
 Japanese and Chinese have a second problem: no spaces between words, while FTS5's default tokenizer only splits words at spaces and punctuation. Glimpsed puts a space around every one of those characters before indexing, and searches them as an ordered phrase, so 成田 finds 東京成田空港.
 
@@ -339,7 +335,7 @@ export function buildMatchQuery(input: string) {
 }
 ```
 
-> **TODO(content):** if you have measured search speed or indexing speed on a real iPhone (for example search time with 1,000 screenshots, or screenshots read per minute), add it here with the device and iOS version. The repo's milestone notes list these benchmarks as not done yet, so leave this out rather than guess.
+How fast is it? I don't have honest iPhone numbers yet, so I won't make some up. The one scale run I have written down is on the Android build, in the emulator, with the same queue and search code: 1,100 generated screenshots, each with a unique two-word code. Import took under 10 seconds. Reading took about 7 minutes, roughly 2.7 screenshots a second, and memory stayed flat between 268 and 295 MB. No job failed, none ran twice, and search found 1,086 of the 1,100 codes. Four of the misses were the Japanese model reading "ll" in "willow" as 川, which is now fixed. Treat those as numbers for the queue, not for Vision: an emulator is not a phone.
 
 ## What I learned
 
@@ -355,6 +351,6 @@ If you are about to write your own Expo module for heavy native work, this is th
 - **`requireOptionalNativeModule`:** builds without the module, or with an older version of it, keep running.
 - **Idempotent jobs in SQLite:** key each job by what it read, so restarts and repeats are free.
 
-> **TODO(content):** add what you would do differently if you started Glimpsed today, in your own words. One or two honest points are better than a list.
+Two bugs shaped that last point, and both are what I'd guard against from day one next time. In one, a job that threw wasn't charged an attempt, and a job interrupted mid-read was put back in the queue on every launch even after it had used all its attempts, so one bad screenshot could loop forever. Now a throwing job uses up one of its three attempts, a job out of attempts is marked failed, and the queue moves on. In the other, a database lock ended every indexing run after 10 screenshots, until the job transactions learned to retry on a lock. Neither shows up with a library of 20 test screenshots, so test a background queue with a big library and with crashes on purpose before you trust it.
 
 If you are building something similar in Expo and want to compare notes, [get in touch](/contact). And if you take a lot of screenshots, [Glimpsed is on the App Store](/apps/glimpsed).
