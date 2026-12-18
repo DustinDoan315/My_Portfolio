@@ -3,8 +3,8 @@ import { allPosts, type Post } from 'content-collections';
 export type { Post };
 
 /**
- * Drafts show in `yarn dev` and on Vercel preview deployments (which only
- * you can open), never on the live site.
+ * Drafts show in `yarn dev` and on Vercel preview deployments (marked
+ * noindex there), never on the live site.
  */
 const showDrafts =
   process.env.NODE_ENV !== 'production' || process.env.VERCEL_ENV === 'preview';
@@ -19,6 +19,9 @@ export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
 export const tagSlug = (tag: string) =>
   tag
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');

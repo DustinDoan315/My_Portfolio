@@ -4,11 +4,15 @@ import { pageMetadata } from '@/lib/metadata';
 import { allTags } from '@/lib/posts';
 import Link from 'next/link';
 
-export const metadata = pageMetadata({
-  title: 'Blog topics',
-  description: 'Every topic on the blog, from Swift and Expo to App Review.',
-  path: '/blog/tags',
-});
+export const metadata = {
+  ...pageMetadata({
+    title: 'Blog topics',
+    description: 'Every topic on the blog, from Swift and Expo to App Review.',
+    path: '/blog/tags',
+  }),
+  // Keep the empty page out of search until there are published posts.
+  ...(allTags().length === 0 && { robots: { index: false } }),
+};
 
 export default function TagsPage() {
   const tags = allTags();

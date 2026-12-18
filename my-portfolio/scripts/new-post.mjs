@@ -39,7 +39,7 @@ tags: []
 draft: true
 ---
 
-Write the post here. Markdown works, and so does JSX like <YouTube id="..." title="..." />.
+Write the post here. Markdown works, and so does JSX like \`<YouTube id="VIDEO_ID" title="Video title" />\`.
 
 \`\`\`swift
 print("Code blocks are highlighted.")
