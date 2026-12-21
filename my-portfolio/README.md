@@ -40,6 +40,7 @@ tags: [Expo, Swift]
 app: glimpsed # optional: links the post and the app page both ways
 youtubeId: abc123 # optional: embeds the matching Dustin Builds video
 apps: [sidestep] # optional: more apps the post covers
+project: Keelmark # optional: a featured project from oss.ts, for its cover
 cover: /blog/<slug>/cover.webp # optional: 1200×630 image in public/
 coverAlt: What the cover shows # needed when the cover has text to read
 draft: true # drafts show in `yarn dev` and Vercel previews only
@@ -48,8 +49,9 @@ draft: true # drafts show in `yarn dev` and Vercel previews only
 
 Every post has a cover on the blog list and at the top of the post. Without
 `cover`, one is generated from real assets: the app's icon and two of its
-screenshots for `app`, a row of icons when `apps` lists several, or the first
-tag on a gradient when there is no app.
+screenshots for `app`, a row of icons when `apps` lists several, the mark,
+tagline and install line of `project` when there is no app, or the first tag
+on a gradient when there is neither.
 
 Images and diagrams go in a `<Figure>`, which adds a caption and
 click-to-zoom. Put image files in `public/blog/<slug>/`:
