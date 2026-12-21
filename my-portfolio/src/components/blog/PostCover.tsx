@@ -2,6 +2,7 @@ import { getApp, type App } from '@/content/apps';
 import { featuredProjects, type FeaturedProject } from '@/content/oss';
 import type { Post } from '@/lib/posts';
 import Image from 'next/image';
+import { customCovers } from './covers';
 
 type CoverPost = Pick<
   Post,
@@ -30,11 +31,12 @@ export function coverApps(post: CoverPost): App[] {
 
 /**
  * A post's cover at 1200×630 (the share-card shape). Uses `cover` from the
- * front matter when set. Otherwise it is generated from real assets only, on
- * one solid colour: the app's icon and App Store screenshots, the icons of
- * every app the post covers, an open-source project's mark and install line,
- * or the post's first tag. Sizes use container units, so the same cover is a
- * list thumbnail or a page header without changing its layout.
+ * front matter when set, then a hand-built cover from ./covers for its slug.
+ * Otherwise it is generated from real assets only, on one solid colour: the
+ * app's icon and App Store screenshots, the icons of every app the post
+ * covers, an open-source project's mark and install line, or the post's first
+ * tag. Sizes use container units, so the same cover is a list thumbnail or a
+ * page header without changing its layout.
  */
 export function PostCover({
   post,
@@ -61,6 +63,16 @@ export function PostCover({
           priority={priority}
           className="object-cover"
         />
+      </div>
+    );
+  }
+
+  // A hand-built cover for a post whose subject has no app or project assets.
+  const Custom = customCovers[post.slug];
+  if (Custom) {
+    return (
+      <div className={frame} aria-hidden>
+        <Custom />
       </div>
     );
   }
