@@ -3,7 +3,7 @@ title: Moving Keelmark's CLI from Bun to Rust
 description: Keelmark 0.3.1 ships as a 39 to 52 MiB Bun binary. The Rust port for 0.4.0 comes in at about 1.1 to 1.3 MiB per download. Here is why I did it, how I check that both give the same answers, and what still has to pass before it ships.
 date: 2026-12-21
 tags: [rust, cli, mcp, keelmark]
-draft: true
+draft: false
 ---
 
 [Keelmark](https://keelmark.dev) is a small command-line tool I build that checks an iOS or Android app before you submit it. It reads your project folder and your latest `.ipa` or `.aab`, and flags things like purpose strings that changed between the two. I wrote about the rejections behind it in [The build changes that get apps rejected](/blog/what-gets-apps-rejected). It also runs as a read-only MCP server, so Claude can run the same check.
