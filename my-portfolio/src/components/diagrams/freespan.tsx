@@ -88,10 +88,9 @@ export function DragDiagram() {
   return (
     <Flow
       steps={[
-        { title: 'Finger position', detail: 'a point on the screen' },
         {
-          title: 'Ray from the camera',
-          detail: 'ARView.ray(through:), converted into desk space',
+          title: 'Ray from the finger',
+          detail: 'ARView turns the touch into a ray in desk space',
         },
         {
           title: 'Hit the desk plane',
@@ -105,10 +104,9 @@ export function DragDiagram() {
         },
         {
           title: 'Entity position',
-          detail: 'cm ÷ 100, set on the item’s node',
+          detail: 'cm ÷ 100 on the item’s node',
         },
       ]}
-      edges={['', 'origin + t·direction', 'Point', 'clear centre']}
     />
   );
 }
@@ -186,7 +184,7 @@ export function GrowBlocksDiagram() {
       />
       <text
         x={ox + centre.x * s}
-        y={oy + (centre.z + item.d / 2) * s + 15}
+        y={oy + (centre.z - item.d / 2) * s - 7}
         textAnchor="middle"
         fontSize="11"
         className="dg-mono dg-muted"
@@ -228,7 +226,7 @@ export function GrowBlocksDiagram() {
       />
       <text
         x={ox + (grown.l + 2) * s}
-        y={oy + (grown.b - 1.5) * s}
+        y={oy + (grown.b + grown.d) * s - 6}
         fontSize="10"
         className="dg-mono dg-muted"
       >
