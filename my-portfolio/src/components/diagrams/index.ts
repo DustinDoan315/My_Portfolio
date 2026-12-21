@@ -4,6 +4,13 @@ export {
   JobLifecycleDiagram,
   OcrBridgeDiagram,
 } from './glimpsed';
+export {
+  DownloadSizeDiagram,
+  ParityDiagram,
+  ReleaseGatesDiagram,
+  ShellsDiagram,
+  StartupDiagram,
+} from './keelmark';
 export { PriceDriftDiagram, PurposeStringDiagram } from './rejections';
 export {
   ContextBudgetDiagram,
