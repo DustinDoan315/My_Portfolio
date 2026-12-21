@@ -93,7 +93,7 @@ export function PostCover({
           </div>
         </div>
         {project.install && (
-          <div className="absolute right-[6cqw] top-1/2 w-[38cqw] -translate-y-1/2 overflow-hidden rounded-[2cqw] bg-[#161b22] font-mono text-[1.75cqw] leading-relaxed text-white/90 ring-1 ring-white/10">
+          <div className="absolute right-[6cqw] top-1/2 w-[38cqw] -translate-y-1/2 overflow-hidden rounded-[2cqw] bg-[#161b22] font-mono text-[1.6cqw] leading-relaxed text-white/90 ring-1 ring-white/10">
             <div className="flex gap-[0.8cqw] border-b border-white/10 px-[2cqw] py-[1.4cqw]">
               {[0, 1, 2].map((i) => (
                 <span
@@ -102,7 +102,7 @@ export function PostCover({
                 />
               ))}
             </div>
-            <p className="break-all px-[2cqw] py-[2cqw]">
+            <p className="px-[2cqw] py-[2cqw]">
               <span className="text-[#9db6de]">$ </span>
               {project.install}
             </p>
