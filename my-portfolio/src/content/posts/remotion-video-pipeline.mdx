@@ -3,7 +3,6 @@ title: 'Making YouTube videos in code: the Remotion pipeline behind Dustin Build
 description: How I make Dustin Builds videos with Remotion and Claude Code. A video is two JSON files, the timing comes from the words or my voice, every frame gets checked as a still before the render, and a hook stops a placeholder from reaching YouTube.
 date: 2026-12-21
 tags: [remotion, claude-code, youtube, react, ffmpeg]
-draft: true
 ---
 
 The videos for [Dustin Builds](https://www.youtube.com/@dustinbuildsdev), my YouTube channel about building apps with AI coding tools, come out of a pipeline with no video editor in it. There is no timeline to drag clips on. A video is a folder with two JSON files in it, Remotion turns them into an mp4, and Claude Code edits the video by changing those files.
@@ -60,7 +59,7 @@ The second file, `src/data/video.json`, holds every number in the video. A chart
 That split is the most important rule in the plugin. The `make-video` skill says every number on screen comes from `video.json`, and the example brief puts it in one line: _"Never invent a number. If a fact is missing, stop and ask."_ When Claude Code writes a script, it can't put a figure on screen without putting it in `video.json` first, where I can see it and check where it came from.
 
 <Figure
-  label="script.json and video.json go into npm run collect, which fails on a bad caption index, a missing file or a missing number. Then remotion render writes out/raw.mp4 with one Series.Sequence per take, finish-audio.sh normalizes the loudness to -16 LUFS without re-encoding the picture, and out/video.mp4 is ready to upload with chapters from the same timing."
+  label="script.json and video.json go into npm run collect, which fails on a bad caption index, a missing file or a missing number. Then remotion render writes out/raw.mp4 with one Series.Sequence per take, and ffmpeg normalizes the loudness to -16 LUFS without re-encoding the picture, giving out/video.mp4."
   caption="Every render starts with a check of the data, and ends with the loudness fixed."
 >
   <RenderPipelineDiagram />

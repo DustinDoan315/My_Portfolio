@@ -31,8 +31,8 @@ export function RenderPipelineDiagram() {
       steps={[
         {
           tag: 'You + Claude Code',
-          title: 'script.json + video.json',
-          detail: 'takes, captions, visuals by caption index, every number',
+          title: 'Two JSON files',
+          detail: 'script.json for the takes, video.json for every number',
         },
         {
           tag: 'node',
@@ -47,16 +47,10 @@ export function RenderPipelineDiagram() {
         },
         {
           tag: 'ffmpeg',
-          title: 'finish-audio.sh',
+          title: 'out/video.mp4',
           detail: 'loudness to -16 LUFS, picture copied as is',
         },
-        {
-          tag: 'Upload',
-          title: 'out/video.mp4',
-          detail: 'plus chapters from the same timing',
-        },
       ]}
-      edges={['', 'ok', 'raw.mp4', 'video.mp4']}
     />
   );
 }
