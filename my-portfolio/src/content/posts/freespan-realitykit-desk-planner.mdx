@@ -53,7 +53,7 @@ The app target is SwiftUI and RealityKit on iOS 17. It reads a `Desk` from FitCo
   <FreespanLayersDiagram />
 </Figure>
 
-This paid off sooner than I expected. On December 18 the Mac I was building on had no iOS simulator runtime, and the 9 GB download didn't finish. The UI and RealityKit tests couldn't run that day, and the commit messages say so. But `swift test --package-path ios` doesn't need a simulator, so the geometry tests still ran and passed. The rendering work could wait. The maths couldn't.
+This paid off early. On December 18 the Mac I was building on had no iOS simulator runtime, and the 9 GB download didn't finish. The UI and RealityKit tests couldn't run that day, and the commit messages say so. But `swift test --package-path ios` doesn't need a simulator, so the geometry tests still ran and passed. The rendering work could wait. The maths couldn't.
 
 ## One ARView for live AR and the studio
 
@@ -237,7 +237,7 @@ This is a prototype, and the list of untested things is long:
 - **Live AR on a real iPhone.** The capture flow is written: tap the back-left corner, the back-right corner and a point on the front edge, then check the outline. It hasn't run on a device yet, so I don't know how far the measurements drift.
 - **Measurement accuracy.** Desk sizes from AR taps are estimates rounded to whole centimetres. There is no depth-based edge refinement and no tested error margin. Until there is, typing the size is the reliable path.
 - **Real products.** Three products link to real IKEA listings, checked on December 12. The other eight are illustrations with estimated prices.
-- **The bigger question.** A fresh-install walkthrough on December 19 made a fair point: people rarely worry whether a $20 lamp fits. They worry about a monitor arm, an ultrawide screen or a new desk, which are expensive and bulky to return. The fit engine handles any size, so that's where I want to point it next.
+- **The bigger question.** A fresh-install walkthrough on December 19 made a fair point: people rarely worry whether a $20 lamp fits. They worry about a monitor arm, an ultrawide screen or a new desk, which are expensive and bulky to return. The fit engine doesn't care how big an item is, so it can answer that question too.
 
 ## Takeaways
 
@@ -248,4 +248,4 @@ If you're building something similar with RealityKit, these are the choices I'd 
 - **Drag on a plane.** Intersect the finger's ray with the surface, not with the models, and sweep the move so a fast drag can't skip through anything.
 - **Treat local files as untrusted.** Write in a staging folder, validate on read, and stop saving rather than overwrite data you couldn't read.
 
-Freespan isn't on the App Store yet. If you'd like to try it when there's a TestFlight build, or you've built AR measuring on iPhone and have opinions about drift, [get in touch](/contact).
+Freespan isn't on the App Store yet. If you've built AR measuring on iPhone and have opinions about drift, [get in touch](/contact).
