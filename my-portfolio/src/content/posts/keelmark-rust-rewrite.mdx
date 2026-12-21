@@ -8,7 +8,7 @@ draft: true
 
 [Keelmark](https://keelmark.dev) is a small command-line tool I build that checks an iOS or Android app before you submit it. It reads your project folder and your latest `.ipa` or `.aab`, and flags things like purpose strings that changed between the two. I wrote about the rejections behind it in [The build changes that get apps rejected](/blog/what-gets-apps-rejected). It also runs as a read-only MCP server, so Claude can run the same check.
 
-Version 0.3.1, the one you can install today, is TypeScript compiled into a single file with `bun build --compile`. For 0.4.0 I've rewritten the CLI, the check engine and the MCP server in Rust. **0.4.0 isn't released yet.** Every number in this post comes from a local release rehearsal: unsigned builds on my Mac, not the files you would download. I'll say where each one comes from.
+Version 0.3.1, the one you can install today, is TypeScript compiled into a single file with `bun build --compile`. For 0.4.0 I've rewritten the CLI, the check engine and the MCP server in Rust. **0.4.0 isn't released yet.** The 0.3.1 sizes are from its release files. Every 0.4.0 number comes from a local release rehearsal: unsigned builds on my Mac, not files you can download. I'll say where each one comes from.
 
 This post covers why I changed, the rules I set before writing any Rust, how I check that the port gives the same answers, and what still has to pass before I push the tag.
 
@@ -21,7 +21,7 @@ A Bun binary carries its whole JavaScript runtime. That is what makes a single f
 - **Windows:** 52.1 MiB.
 - **Claude Desktop bundle:** 81.4 MiB, because it carries both Mac binaries.
 
-For a tool that reads a few config files and an archive, that is a lot to ask someone to download before they've seen it work. It hurts most in the Claude Desktop bundle, which is the first thing a lot of people would try.
+For a tool that reads a few config files and an archive, that is a lot to ask someone to download before they've seen it work, and the Claude Desktop bundle is the biggest of all.
 
 There was a second cost on the Mac. Every macOS build is signed and notarized, which needs the hardened runtime. Bun's JavaScriptCore needs a JIT, so the signing step carried an entitlements file that turned several of those protections back off:
 
@@ -56,7 +56,7 @@ I wrote the limits down before writing any Rust, so a port that "mostly works" c
   <ParityDiagram />
 </Figure>
 
-The reference is the TypeScript CLI built from commit `31390c7`, the last one before the port. The candidate is the Rust build. The harness runs both against the test projects in the repo: an Expo app with an `.ipa` and an `.aab`, a Swift app, a Kotlin app, a React Native app, a Flutter app, a folder that isn't an app, and the built-in demo. For each one it compares the exit code, stdout, stderr and the parsed JSON, in both `--json` and `--ci` mode.
+The reference is the TypeScript CLI built from commit `31390c7`, the last one before the port. The candidate is the Rust build. The harness runs both against the test projects in the repo: an Expo app with an `.ipa` and an `.aab`, a Swift app, a Kotlin app, a React Native app, a Flutter app, a folder that isn't an app, and the built-in demo. For each one it compares the exit code, stdout, stderr and the parsed JSON in `--json` mode, and for all but the React Native app, the plain `--ci` output too.
 
 It also covers the edges I'd most likely get wrong in a rewrite:
 
