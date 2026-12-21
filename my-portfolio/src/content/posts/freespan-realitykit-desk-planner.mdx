@@ -5,7 +5,7 @@ date: 2026-12-21
 tags: [realitykit, swift, ios, local-first, threejs, freespan]
 cover: /blog/freespan-realitykit-desk-planner/cover.webp
 coverAlt: Freespan app icon next to two iPhone simulator screenshots, a 3D desk with a laptop, organizer, plant and lamp, and the Auto arrange screen.
-draft: true
+draft: false
 ---
 
 Freespan is an iPhone app I'm building to answer one question before you buy something for your desk: will it fit, and where? You enter your desk's size or mark it with the camera, add products with their real dimensions, and move them around a 3D model of the desk. The app tells you how much room is left, what fits in a gap, and how to rearrange things to clear space.
@@ -101,7 +101,7 @@ static func intersection(origin: SIMD3<Float>, direction: SIMD3<Float>,
 A ray that points up, or almost level with the desk, gives no point, and the item stays where it was. This is the same function in live AR and in the studio. The only difference is the range: in the studio it grows with the camera distance, because the camera can sit far back from a big desk and rays to its far corners run longer than that.
 
 <Figure
-  label="A drag in five steps: finger position on the screen, a ray from the camera converted into desk space, a hit on the desk plane at y = 0 giving x and z in cm, Desk.move sweeping x then z and stopping at the first edge or item, then the entity position set to cm divided by 100."
+  label="A drag in four steps: a ray from the finger in desk space, a hit on the desk plane at y = 0 giving x and z in cm, Desk.move sweeping x then z and stopping at the first edge or item, then the entity position set to cm divided by 100."
   caption="RealityKit supplies the ray and draws the result. FitCore decides where the item may go."
 >
   <DragDiagram />
