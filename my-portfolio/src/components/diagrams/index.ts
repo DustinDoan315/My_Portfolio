@@ -1,4 +1,10 @@
 export {
+  DragDiagram,
+  FreespanLayersDiagram,
+  FreespanStorageDiagram,
+  GrowBlocksDiagram,
+} from './freespan';
+export {
   CoordinateFlipDiagram,
   FoldingDiagram,
   JobLifecycleDiagram,
