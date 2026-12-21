@@ -53,6 +53,12 @@ const PLAYHEAD = 520;
 
 const pct = (frames: number) => `${(frames / TOTAL) * 100}%`;
 
+/** Width of the clip area in cqw: panel 54, padding 2 × 2, names 5.5, gap 1.2. */
+const LANE_CQW = 54 - 4 - 5.5 - 1.2;
+/** Show a clip's name only where it fits (mono at 1cqw is about 0.6cqw a character). */
+const fits = (c: Clip) =>
+  c.label.length * 0.6 + 1.2 <= (c.dur / TOTAL) * LANE_CQW;
+
 function Track({
   name,
   clips,
@@ -67,7 +73,7 @@ function Track({
   return (
     <div className="flex items-center gap-[1.2cqw]">
       <span
-        className="w-[7.5cqw] shrink-0 font-mono text-[1.15cqw]"
+        className="w-[5.5cqw] shrink-0 font-mono text-[1.1cqw]"
         style={{ color: C.dim }}
       >
         {name}
@@ -79,7 +85,7 @@ function Track({
         {clips.map((c) => (
           <div
             key={`${c.label}-${c.from}`}
-            className="absolute inset-y-[0.35cqw] flex items-center overflow-hidden rounded-[0.4cqw] px-[0.6cqw] font-mono text-[1.05cqw] font-medium"
+            className="absolute inset-y-[0.35cqw] flex items-center overflow-hidden rounded-[0.4cqw] px-[0.6cqw] font-mono text-[1cqw] font-medium"
             style={{
               left: pct(c.from),
               width: `calc(${pct(c.dur)} - 0.25cqw)`,
@@ -87,7 +93,7 @@ function Track({
               color: ink,
             }}
           >
-            <span className="truncate">{c.label}</span>
+            {fits(c) && <span className="whitespace-nowrap">{c.label}</span>}
           </div>
         ))}
       </div>
@@ -99,7 +105,7 @@ function Track({
 function RemotionPipelineCover() {
   return (
     <div className="absolute inset-0" style={{ background: C.bg }}>
-      <div className="absolute left-[7cqw] top-1/2 flex w-[34cqw] -translate-y-1/2 flex-col gap-[2.4cqw]">
+      <div className="absolute left-[7cqw] top-1/2 flex w-[30cqw] -translate-y-1/2 flex-col gap-[2.4cqw]">
         <div
           className="flex aspect-square w-[13cqw] items-center justify-center rounded-[22.37%]"
           style={{ background: C.blue }}
@@ -110,7 +116,7 @@ function RemotionPipelineCover() {
           />
         </div>
         <div style={{ color: C.text }}>
-          <p className="text-[3.6cqw] font-bold leading-none tracking-tight">
+          <p className="text-[3.6cqw] font-bold leading-[1.05] tracking-tight">
             video-pipeline-skills
           </p>
           <p
@@ -123,7 +129,7 @@ function RemotionPipelineCover() {
       </div>
 
       <div
-        className="absolute right-[5cqw] top-1/2 w-[48cqw] -translate-y-1/2 overflow-hidden rounded-[2cqw]"
+        className="absolute right-[5cqw] top-1/2 w-[54cqw] -translate-y-1/2 overflow-hidden rounded-[2cqw]"
         style={{ background: C.panel, boxShadow: `inset 0 0 0 1px ${C.line}` }}
       >
         <div
@@ -137,8 +143,8 @@ function RemotionPipelineCover() {
           <Track name="takes" clips={TAKES} fill={C.blue} ink="#ffffff" />
           <Track name="visuals" clips={VISUALS} fill={C.mint} ink={C.bg} />
           <Track name="memes" clips={MEMES} fill={C.amber} ink={C.bg} />
-          {/* Playhead, inside the clip area (after the 7.5cqw names and 1.2cqw gap). */}
-          <div className="pointer-events-none absolute inset-y-[1cqw] left-[10.7cqw] right-[2cqw]">
+          {/* Playhead, inside the clip area (after the 5.5cqw names and 1.2cqw gap). */}
+          <div className="pointer-events-none absolute inset-y-[1cqw] left-[8.7cqw] right-[2cqw]">
             <div
               className="absolute inset-y-0 w-[0.25cqw]"
               style={{ left: pct(PLAYHEAD), background: C.red }}
