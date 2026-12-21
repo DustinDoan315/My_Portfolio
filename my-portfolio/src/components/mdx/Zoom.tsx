@@ -58,7 +58,7 @@ export function Zoom({
         aria-haspopup="dialog"
         className="absolute inset-0 cursor-zoom-in rounded-[inherit]"
       >
-        <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface/90 text-muted opacity-0 shadow-sm backdrop-blur transition-opacity group-hover/zoom:opacity-100 group-focus-visible/zoom:opacity-100 [@media(hover:none)]:opacity-100">
+        <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted opacity-0 transition-opacity group-hover/zoom:opacity-100 group-focus-visible/zoom:opacity-100 [@media(hover:none)]:opacity-100">
           <Maximize2 className="h-3.5 w-3.5" aria-hidden />
         </span>
       </button>
@@ -82,7 +82,7 @@ export function Zoom({
             data-zoom-dismiss
             className="flex h-full w-full overflow-auto p-3 sm:p-10"
           >
-            <div className="zoom-diagram m-auto w-full max-w-6xl rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-8">
+            <div className="zoom-diagram m-auto w-full max-w-6xl rounded-2xl border border-line bg-surface p-5 sm:p-8">
               {zoomed ?? children}
             </div>
           </div>
@@ -91,7 +91,7 @@ export function Zoom({
           type="button"
           autoFocus
           onClick={() => dialog.current?.close()}
-          className="fixed right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-fg shadow-md sm:right-5 sm:top-5"
+          className="fixed right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-fg sm:right-5 sm:top-5"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />

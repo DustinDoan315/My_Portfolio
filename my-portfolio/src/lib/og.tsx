@@ -81,7 +81,7 @@ export async function siteOg(liveCount: number) {
 }
 
 export async function appOg(app: App) {
-  const [from, to] = app.tint;
+  const [from] = app.tint;
   const iconSize = 220;
   const icon = app.icon
     ? await publicDataUri(app.icon, 'image/png')
@@ -106,7 +106,7 @@ export async function appOg(app: App) {
               width: iconSize,
               height: iconSize,
               borderRadius: iconSize * 0.2237,
-              background: `linear-gradient(145deg, ${from}, ${to})`,
+              background: from,
               color: app.tintIsLight ? '#1d1d1f' : '#fff',
               border: app.tintIsLight ? '2px solid #e5e5ea' : 'none',
               display: 'flex',

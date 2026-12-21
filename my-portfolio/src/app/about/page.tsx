@@ -76,7 +76,7 @@ export default function AboutPage() {
 
   return (
     <>
-      <div className="hero-glow -mt-14 pt-14">
+      <div>
         <Container className="grid gap-12 pt-16 sm:pt-20 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
           <div className="min-w-0">
             <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
@@ -114,7 +114,7 @@ export default function AboutPage() {
                 return (
                   <li
                     key={h.key}
-                    className="flex gap-4 rounded-2xl border border-line bg-surface/70 p-5 backdrop-blur"
+                    className="flex gap-4 rounded-2xl border border-line bg-surface p-5"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                       <Icon className="h-5 w-5" aria-hidden />
@@ -142,7 +142,7 @@ export default function AboutPage() {
                 href={youtube.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-line bg-surface/60 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
+                className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
               >
                 Watch {youtube.name}
               </a>
@@ -150,7 +150,7 @@ export default function AboutPage() {
           </div>
 
           <aside className="lg:pt-10">
-            <div className="rounded-[28px] border border-line bg-surface p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.4)] sm:p-6 lg:sticky lg:top-24">
+            <div className="rounded-[28px] border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24">
               <div className="flex items-center gap-4">
                 <Image
                   src={site.avatar}

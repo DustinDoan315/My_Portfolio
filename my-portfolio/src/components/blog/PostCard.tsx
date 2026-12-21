@@ -31,7 +31,7 @@ function Tags({ tags }: { tags: string[] }) {
 }
 
 const coverFrame =
-  'overflow-hidden rounded-2xl ring-1 ring-line transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)]';
+  'overflow-hidden rounded-2xl ring-1 ring-line transition-transform duration-300 group-hover:-translate-y-0.5';
 
 /** A post in a grid: cover, date and reading time, title, summary. */
 export function PostCard({ post }: { post: Post }) {

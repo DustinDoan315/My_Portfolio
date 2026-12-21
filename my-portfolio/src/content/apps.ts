@@ -18,7 +18,7 @@ export interface App {
   googlePlayId?: string;
   /** Unmasked PNG (512px) in /public/apps/<slug>/. Falls back to a tinted placeholder. */
   icon?: string;
-  /** Placeholder icon gradient, sampled from the real icon. */
+  /** The app's colours, sampled from the real icon. The first is its flat brand colour. */
   tint: [string, string];
   /** Light icons need dark glyph text on the placeholder. */
   tintIsLight?: boolean;

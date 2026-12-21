@@ -3,7 +3,7 @@ import Image from 'next/image';
 
 /**
  * iOS-style app icon. Uses the real artwork when `app.icon` is set,
- * otherwise a tinted placeholder carrying the app's initial. macOS icons
+ * otherwise a flat placeholder in the app's colour carrying its initial. macOS icons
  * (`iconHasShape`) are drawn as-is, without the iOS mask.
  * Corner radius ≈ 22.37% of the side, matching the iOS mask.
  */
@@ -18,7 +18,7 @@ export function AppIcon({
 }) {
   const style = { width: size, height: size, borderRadius: size * 0.2237 };
   const base =
-    'relative shrink-0 overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/0.08),0_8px_24px_-8px_rgb(0_0_0/0.25)] ring-1 ring-inset ring-black/5 dark:ring-white/10';
+    'relative shrink-0 overflow-hidden ring-1 ring-inset ring-black/10 dark:ring-white/10';
 
   if (app.icon && app.iconHasShape) {
     // macOS artwork brings its own rounded shape, padding and shadow.
@@ -51,13 +51,12 @@ export function AppIcon({
     );
   }
 
-  const [from, to] = app.tint;
   return (
     <div
       className={`${base} flex items-center justify-center font-semibold`}
       style={{
         ...style,
-        background: `linear-gradient(145deg, ${from}, ${to})`,
+        background: app.tint[0],
         color: app.tintIsLight ? '#1d1d1f' : '#ffffff',
         fontSize: size * 0.42,
         letterSpacing: '-0.04em',

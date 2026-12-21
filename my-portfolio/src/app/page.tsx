@@ -53,7 +53,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <div className="hero-glow -mt-14 pt-14">
+      <div>
         <Container className="grid items-center gap-12 pb-4 pt-14 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
           <div>
             <div className="mb-8 flex items-center gap-3">
@@ -69,7 +69,7 @@ export default function HomePage() {
                 href={youtube.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs text-muted backdrop-blur transition-colors hover:text-fg"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted transition-colors hover:text-fg"
               >
                 <Youtube className="h-3.5 w-3.5 text-[#ff0033]" aria-hidden />
                 Building in public on {youtube.name}
@@ -101,7 +101,7 @@ export default function HomePage() {
               )}
               <Link
                 href="/apps"
-                className="rounded-full border border-line bg-surface/60 px-5 py-2.5 text-sm font-medium backdrop-blur transition-colors hover:bg-surface"
+                className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
               >
                 Browse my apps
               </Link>

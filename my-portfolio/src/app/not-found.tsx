@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="hero-glow -mt-14 pt-14">
+    <div>
       <Container className="pb-8 pt-24 sm:pt-32">
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
           Error 404
@@ -22,7 +22,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/apps"
-            className="rounded-full border border-line bg-surface/60 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
+            className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
           >
             Browse apps
           </Link>

@@ -51,7 +51,8 @@ Every post has a cover on the blog list and at the top of the post. Without
 `cover`, one is generated from real assets: the app's icon and two of its
 screenshots for `app`, a row of icons when `apps` lists several, the mark,
 tagline and install line of `project` when there is no app, or the first tag
-on a gradient when there is neither.
+on a solid colour when there is neither. Covers use one solid colour each:
+no gradients anywhere on the site.
 
 Images and diagrams go in a `<Figure>`, which adds a caption and
 click-to-zoom. Put image files in `public/blog/<slug>/`:
