@@ -1,11 +1,20 @@
 import { getApp, type App } from '@/content/apps';
+import { featuredProjects, type FeaturedProject } from '@/content/oss';
 import type { Post } from '@/lib/posts';
 import Image from 'next/image';
 
 type CoverPost = Pick<
   Post,
-  'slug' | 'tags' | 'app' | 'apps' | 'cover' | 'coverAlt'
+  'slug' | 'tags' | 'app' | 'apps' | 'project' | 'cover' | 'coverAlt'
 >;
+
+/** The featured open-source project a post is about, by name. */
+function coverProject(post: CoverPost): FeaturedProject | undefined {
+  const name = post.project?.toLowerCase();
+  return name
+    ? featuredProjects.find((p) => p.name.toLowerCase() === name)
+    : undefined;
+}
 
 /** The apps a post is about: its own app first, then any extra ones. */
 export function coverApps(post: CoverPost): App[] {
@@ -53,6 +62,55 @@ export function PostCover({
 
   const apps = coverApps(post);
   const [first] = apps;
+
+  // An open-source project and no app: its mark, name and tagline on the left,
+  // its install command on the right, in the colours of the mark.
+  const project = apps.length === 0 ? coverProject(post) : undefined;
+  if (project) {
+    return (
+      <div
+        className={frame}
+        style={{ background: 'linear-gradient(135deg, #0b0e12, #143a7a)' }}
+        aria-hidden
+      >
+        <Dots />
+        <div className="absolute left-[7cqw] top-1/2 flex w-[46cqw] -translate-y-1/2 flex-col gap-[2.4cqw]">
+          <div className="flex aspect-square w-[15cqw] items-center justify-center rounded-[22.37%] bg-[#0b0e12] shadow-[0_1.5cqw_4cqw_-1cqw_rgb(0_0_0/0.5)] ring-1 ring-inset ring-white/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.icon.dark ?? project.icon.light}
+              alt=""
+              className="h-[62%] w-[62%]"
+            />
+          </div>
+          <div className="text-white">
+            <p className="text-[4.6cqw] font-bold leading-none tracking-tight">
+              {project.name}
+            </p>
+            <p className="mt-[1cqw] text-[2.3cqw] leading-tight opacity-75">
+              {project.tagline}
+            </p>
+          </div>
+        </div>
+        {project.install && (
+          <div className="absolute right-[6cqw] top-1/2 w-[38cqw] -translate-y-1/2 rotate-[3deg] overflow-hidden rounded-[2cqw] bg-[#0b0e12]/90 font-mono text-[1.75cqw] leading-relaxed text-white/90 shadow-[0_2cqw_5cqw_-1cqw_rgb(0_0_0/0.5)] ring-1 ring-white/10">
+            <div className="flex gap-[0.8cqw] border-b border-white/10 px-[2cqw] py-[1.4cqw]">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="h-[1.2cqw] w-[1.2cqw] rounded-full bg-white/20"
+                />
+              ))}
+            </div>
+            <p className="break-all px-[2cqw] py-[2cqw]">
+              <span className="text-[#6ea8ff]">$ </span>
+              {project.install}
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // One app with screenshots: icon and name on the left, two screenshots on the right.
   if (apps.length === 1 && first.screenshots.length >= 2) {
