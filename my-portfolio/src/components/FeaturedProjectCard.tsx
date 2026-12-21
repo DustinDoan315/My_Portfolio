@@ -11,7 +11,7 @@ export function FeaturedProjectCard({
   compact?: boolean;
 }) {
   return (
-    <article className="hero-glow group relative flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)] sm:p-8">
+    <article className="group relative flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-6 transition-colors duration-200 hover:border-fg/25 sm:p-8">
       <div className="flex items-start gap-4">
         {p.icon.masked ? (
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] border border-line bg-bg">

@@ -85,7 +85,7 @@ export default function OpenSourcePage() {
 
   return (
     <>
-      <div className="hero-glow -mt-14 pt-14">
+      <div>
         <Container className="pt-16 sm:pt-20">
           <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
             Open source
@@ -101,7 +101,7 @@ export default function OpenSourcePage() {
             {stats.map((s) => (
               <div
                 key={s.label}
-                className="flex items-baseline gap-2 rounded-2xl border border-line bg-surface/70 px-4 py-2.5 backdrop-blur"
+                className="flex items-baseline gap-2 rounded-2xl border border-line bg-surface px-4 py-2.5"
               >
                 <dd className="text-xl font-bold tracking-tight">{s.value}</dd>
                 <dt className="text-sm text-muted">{s.label}</dt>

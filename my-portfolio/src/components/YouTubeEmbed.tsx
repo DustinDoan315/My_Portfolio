@@ -34,7 +34,7 @@ export function YouTubeEmbed({ id, title }: { id: string; title: string }) {
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <span className="relative flex h-14 w-20 items-center justify-center rounded-2xl bg-[#ff0033] text-white shadow-lg transition-transform group-hover:scale-105">
+          <span className="relative flex h-14 w-20 items-center justify-center rounded-2xl bg-[#ff0033] text-white transition-transform group-hover:scale-105">
             <Play className="h-6 w-6 fill-current" aria-hidden />
           </span>
         </button>

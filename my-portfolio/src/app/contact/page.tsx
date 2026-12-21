@@ -32,7 +32,7 @@ const offers = [
 export default function ContactPage() {
   return (
     <>
-      <div className="hero-glow -mt-14 pt-14">
+      <div>
         <Container className="pt-16 sm:pt-20">
           <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
             Contact

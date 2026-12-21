@@ -33,7 +33,7 @@ export function HeroShowcase({ apps }: { apps: App[] }) {
             height={1435}
             sizes="220px"
             priority
-            className="h-auto w-full rounded-[26px] border border-line shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]"
+            className="h-auto w-full rounded-[26px] border border-line"
           />
         </Link>
       ))}

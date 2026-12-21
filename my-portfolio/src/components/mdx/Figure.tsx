@@ -107,7 +107,7 @@ export function Screenshots({
         {images.map(({ src, alt, width = 660, height = 1435 }) => (
           <div
             key={src}
-            className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm sm:rounded-2xl"
+            className="overflow-hidden rounded-xl border border-line bg-surface sm:rounded-2xl"
           >
             <Zoom
               label={alt}

@@ -10,7 +10,6 @@
   --muted: 104 104 112;
   --border: 228 228 225;
   --accent: 79 70 229;
-  --accent-2: 219 39 119;
   --live: 22 163 74;
   --review: 217 119 6;
   /* Darker green for small text: 4.5:1 or better on --bg. */
@@ -27,7 +26,6 @@
     --muted: 156 156 166;
     --border: 39 39 44;
     --accent: 139 142 255;
-    --accent-2: 244 114 182;
     --live: 74 222 128;
     --review: 251 191 36;
     --live-text: 74 222 128;
@@ -54,21 +52,6 @@ body {
     'Segoe UI',
     sans-serif;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Soft accent glow behind the hero. */
-.hero-glow {
-  background:
-    radial-gradient(
-      60rem 30rem at 15% -10%,
-      rgb(var(--accent) / 0.16),
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 24rem at 95% 0%,
-      rgb(var(--accent-2) / 0.1),
-      transparent 60%
-    );
 }
 
 ::selection {
@@ -286,8 +269,7 @@ html.zoom-open {
   animation: zoom-in 0.18s ease-out;
 }
 .zoom-dialog::backdrop {
-  background: rgb(var(--bg) / 0.92);
-  backdrop-filter: blur(8px);
+  background: rgb(var(--bg) / 0.97);
 }
 @keyframes zoom-in {
   from {

@@ -39,6 +39,11 @@ const posts = defineCollection({
     /** Other app slugs the post covers. Their icons go on the generated cover. */
     apps: z.array(z.string()).default([]),
     /**
+     * Name of a featured project in src/content/oss.ts, such as Keelmark.
+     * Without an `app`, its mark, tagline and install line make the cover.
+     */
+    project: z.string().optional(),
+    /**
      * Cover image under /public, e.g. /blog/<slug>/cover.webp (1200×630 works
      * best). Without one, the post gets a generated cover from its app.
      */

@@ -6,8 +6,8 @@ import { AppIcon } from './AppIcon';
 import { StatusPill } from './StatusPill';
 
 /**
- * Rich app card: icon, pitch and a peek at the first screenshots,
- * washed with the app's own tint so each card has its own identity.
+ * Rich app card: icon, pitch and a peek at the first screenshots on a flat
+ * panel in the app's own colour, so each card has its own identity.
  */
 export function AppCard({
   app,
@@ -19,7 +19,7 @@ export function AppCard({
   /** Spans the full grid row and shows more screenshots. */
   featured?: boolean;
 }) {
-  const [from, to] = app.tint;
+  const [brand] = app.tint;
   const landscape = app.screenshotOrientation === 'landscape';
   const peek = app.screenshots.slice(0, landscape ? 1 : featured ? 5 : 3);
   const store = appStoreUrl(app);
@@ -27,17 +27,8 @@ export function AppCard({
 
   return (
     <article
-      className={`group relative ${featured ? 'md:col-span-2' : ''}  flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)]`}
+      className={`group relative ${featured ? 'md:col-span-2' : ''} flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-colors duration-200 hover:border-fg/25`}
     >
-      {/* Tint wash */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.14] transition-opacity duration-300 group-hover:opacity-[0.22]"
-        style={{
-          background: `radial-gradient(120% 70% at 0% 100%, ${from}, transparent 70%), radial-gradient(90% 60% at 100% 100%, ${to}, transparent 70%)`,
-        }}
-      />
-
       <div className="relative flex items-start gap-4 p-6 pb-0">
         <AppIcon app={app} size={64} priority={priority} />
         <div className="min-w-0 flex-1">
@@ -84,10 +75,16 @@ export function AppCard({
       )}
 
       {peek.length > 0 ? (
+        // A flat panel in the app's colour; the screenshots run off its bottom edge.
         <div
-          className={`relative mt-6 flex h-56 items-start gap-3 overflow-hidden px-6 sm:h-64 ${
+          className={`relative mx-3 mb-3 mt-6 flex h-56 items-start gap-3 overflow-hidden rounded-[20px] px-4 pt-5 sm:h-64 ${
             featured ? 'md:h-72 ' : ''
           }${landscape ? 'justify-center' : ''}`}
+          style={{
+            background: app.tintIsLight
+              ? 'rgb(var(--surface-2))'
+              : `${brand}1f`,
+          }}
         >
           {peek.map((src, i) => (
             <Image
@@ -97,7 +94,7 @@ export function AppCard({
               width={landscape ? 1280 : 660}
               height={landscape ? 800 : 1435}
               sizes={landscape ? '480px' : '160px'}
-              className={`h-auto shrink-0 border border-line/80 shadow-lg transition-transform duration-500 ${
+              className={`h-auto shrink-0 border border-black/10 transition-transform duration-500 ${
                 landscape
                   ? 'w-full max-w-2xl rounded-xl group-hover:-translate-y-2'
                   : `${featured ? 'w-[31%] md:w-[18.5%]' : 'w-[31%]'} rounded-[18px] ${
@@ -110,10 +107,6 @@ export function AppCard({
               }`}
             />
           ))}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent"
-          />
         </div>
       ) : (
         <div className="h-6" />

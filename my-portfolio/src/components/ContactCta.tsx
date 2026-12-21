@@ -7,11 +7,11 @@ export function ContactCta() {
   return (
     <section className="pt-24">
       <Container>
-        <div className="hero-glow relative overflow-hidden rounded-[32px] border border-line bg-surface px-6 py-12 text-center sm:px-12 sm:py-16">
+        <div className="relative overflow-hidden rounded-[32px] bg-fg px-6 py-12 text-center text-bg sm:px-12 sm:py-16">
           <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
             Have an app in mind?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
+          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-bg/70">
             I take on a few freelance projects alongside my own apps: iOS and
             React Native, from first build to App Store release. Tell me what
             you are building.
@@ -19,7 +19,7 @@ export function ContactCta() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-85"
+              className="inline-flex items-center gap-2 rounded-full bg-bg px-6 py-3 text-sm font-medium text-fg transition-opacity hover:opacity-85"
             >
               Get in touch
             </Link>
@@ -27,7 +27,7 @@ export function ContactCta() {
               value={site.email}
               label={site.email}
               copiedLabel="Email copied"
-              className="rounded-full border border-line bg-bg/40 px-6 py-3 text-sm font-medium hover:bg-surface-2"
+              className="rounded-full border border-bg/25 px-6 py-3 text-sm font-medium transition-colors hover:bg-bg/10"
             />
           </div>
         </div>
