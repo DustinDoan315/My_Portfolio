@@ -24,3 +24,9 @@ export {
   PolicyDiagram,
   SidestepModulesDiagram,
 } from './sidestep';
+export {
+  PrepublishHookDiagram,
+  RenderPipelineDiagram,
+  SharedTimingDiagram,
+  TakeTimingDiagram,
+} from './remotion';
