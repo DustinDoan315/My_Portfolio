@@ -4,12 +4,12 @@ export const site = {
   legalName: 'Doan Khanh Dong',
   handle: 'DustinDoan315',
   role: 'iOS & React Native developer',
-  headline: 'I build and ship iOS apps, and show how.',
+  headline: 'I build apps for iPhone and Mac.',
   /** Sentence used in meta descriptions and the Person JSON-LD. */
   description:
-    'Dustin Doan is an indie iOS & React Native developer in Hồ Chí Minh City, shipping original apps and writing about how they are built.',
+    'Explore Dustin Doan’s iPhone, Mac and Android apps, try a screenshot converter and read the engineering notes behind each release.',
   intro:
-    'Indie developer in Hồ Chí Minh City. Apps on the App Store, a release-check CLI for app developers, and notes and videos from building every one of them.',
+    'I’m Dustin Doan, an indie developer in Hồ Chí Minh City. I use Swift and React Native to make everyday tasks easier, from finding a lost screenshot to fitting a sofa through a door.',
   // Production URL. Set NEXT_PUBLIC_SITE_URL to swap in a custom domain.
   url: (
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://dustindoan.vercel.app'

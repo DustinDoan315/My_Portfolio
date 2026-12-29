@@ -23,8 +23,8 @@ export default function AppsPage() {
           </p>
           <h1 className="text-display">Apps</h1>
           <p className="mt-4 max-w-xl text-lg text-muted">
-            Everything I&apos;ve shipped or am about to ship. Each one is
-            designed, built and maintained by me.
+            Find a tool for your phone or Mac. Open an app to see how it works,
+            what I built it with and where to get it.
           </p>
         </Container>
       </div>

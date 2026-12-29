@@ -88,6 +88,14 @@ export default async function AppPage({ params }: Props) {
           <div className="mt-8 flex flex-wrap gap-3">
             <AppStoreButton app={app} />
             <GooglePlayButton app={app} />
+            {app.demo && (
+              <a
+                href={app.demo.href}
+                className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm font-medium hover:bg-surface"
+              >
+                {app.demo.label} ↗
+              </a>
+            )}
             {app.sourceUrl && (
               <a
                 href={app.sourceUrl}
@@ -164,35 +172,26 @@ export default async function AppPage({ params }: Props) {
         </aside>
       </div>
 
-      {/* Screenshots: horizontal rail like the App Store */}
-      <section className="mt-16">
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Screenshots
-        </h2>
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
-          {app.screenshots.length > 0
-            ? app.screenshots.map((src, i) => (
-                <Image
-                  key={src}
-                  src={src}
-                  alt={`${app.name} screenshot ${i + 1}`}
-                  width={shot.width}
-                  height={shot.height}
-                  sizes={shot.sizes}
-                  className={`h-auto shrink-0 snap-start border border-line ${shot.className}`}
-                />
-              ))
-            : Array.from({ length: 4 }, (_, i) => (
-                <div
-                  key={i}
-                  className="flex aspect-[1206/2622] w-[220px] shrink-0 snap-start items-center justify-center rounded-[28px] border border-dashed border-line bg-surface text-sm text-muted sm:w-[240px]"
-                  aria-hidden
-                >
-                  {i === 0 && 'Screenshots soon'}
-                </div>
-              ))}
-        </div>
-      </section>
+      {app.screenshots.length > 0 && (
+        <section className="mt-16">
+          <h2 className="mb-4 text-xl font-semibold tracking-tight">
+            Screenshots
+          </h2>
+          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
+            {app.screenshots.map((src, i) => (
+              <Image
+                key={src}
+                src={src}
+                alt={`${app.name} screenshot ${i + 1}`}
+                width={shot.width}
+                height={shot.height}
+                sizes={shot.sizes}
+                className={`h-auto shrink-0 snap-start border border-line ${shot.className}`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {notes.length > 0 && (
         <section className="mt-16">
