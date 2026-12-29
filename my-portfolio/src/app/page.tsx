@@ -1,4 +1,5 @@
 import { AppCard } from '@/components/AppCard';
+import { TableSample } from '@/components/TableSample';
 import { AppIcon } from '@/components/AppIcon';
 import { PostGrid } from '@/components/blog/PostCard';
 import { ContactCta } from '@/components/ContactCta';
@@ -27,6 +28,7 @@ export const metadata = pageMetadata({
 
 export default function HomePage() {
   const live = appsByStatus('live');
+  const converter = live.find((app) => app.slug === 'copyshape');
   const upcoming = apps.filter((a) => a.status !== 'live');
   const showcase = ['glimpsed', 'sidestep', 'fitthru']
     .map((slug) => live.find((a) => a.slug === slug))
@@ -80,30 +82,17 @@ export default function HomePage() {
               {site.intro}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {posts.length > 0 ? (
-                <Link
-                  href="/blog"
-                  className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
-                >
-                  Read the blog
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              ) : (
-                <a
-                  href={youtube.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
-                >
-                  Watch {youtube.name}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </a>
-              )}
               <Link
                 href="/apps"
+                className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-85"
+              >
+                Explore my apps <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/blog"
                 className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
               >
-                Browse my apps
+                Read the blog
               </Link>
             </div>
             <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
@@ -124,6 +113,12 @@ export default function HomePage() {
           <HeroShowcase apps={showcase} />
         </Container>
       </div>
+
+      {converter?.demo && (
+        <Container className="mt-12">
+          <TableSample demo={converter.demo} slug={converter.slug} />
+        </Container>
+      )}
 
       {/* Live apps */}
       <Section
@@ -176,7 +171,7 @@ export default function HomePage() {
       <Section
         eyebrow="Coming next"
         title="On the workbench"
-        aside="In review and in development"
+        aside="Projects in progress"
       >
         <ul className="grid gap-3 sm:grid-cols-2">
           {upcoming.map((app) => (
@@ -195,7 +190,7 @@ export default function HomePage() {
                       </span>
                     )}
                   </p>
-                  <p className="truncate text-sm text-muted">{app.pitch}</p>
+                  <p className="text-sm text-muted">{app.pitch}</p>
                   <div className="mt-2">
                     <StatusPill status={app.status} />
                   </div>

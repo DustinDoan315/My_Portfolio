@@ -33,6 +33,7 @@ export interface App {
   screenshotOrientation?: 'portrait' | 'landscape';
   stack: string[];
   sourceUrl?: string;
+  demo?: { href: string; label: string };
   /** Published privacy policy (the URL given to App Store Connect / Play Console). */
   privacyUrl?: string;
   /** Official support page, if the app has its own. */
@@ -63,13 +64,13 @@ export const apps: App[] = [
   {
     slug: 'glimpsed',
     name: 'Glimpsed',
-    subtitle: 'Screenshot Search',
+    subtitle: 'Find Screenshots',
     pitch: 'Find any screenshot by the words inside it.',
     description:
       'Glimpsed turns your screenshots into a searchable library. Type the words you remember to find a receipt, booking confirmation, tracking number or address, then copy links, phone numbers and dates straight out of it. Organize with collections, tags and notes, clear out duplicates and old verification codes, and keep everything private: text recognition runs on your iPhone.',
     platforms: ['iOS'],
     status: 'live',
-    version: '1.4.0',
+    version: '1.5.0',
     appStoreId: '6827145762',
     icon: '/apps/glimpsed/icon.png',
     tint: ['#4f46e5', '#7c3aed'],
@@ -182,12 +183,17 @@ export const apps: App[] = [
     slug: 'copyshape',
     name: 'Copyshape',
     subtitle: 'Copy Screen Text',
-    pitch: 'Copy text you can’t select, in the shape you see it.',
+    pitch: 'Turn a screenshot into spreadsheet cells, a list or indented code.',
     description:
       'Draw a box over a paused video, a slide, a scanned PDF or any app, and Copyshape copies the text with its structure intact: tables paste as real cells, lists keep their bullets and code keeps its indentation. It lives in the menu bar, works from one shortcut, and recognizes text entirely on your Mac with Apple’s Vision framework.',
     platforms: ['macOS'],
-    status: 'in-review',
+    status: 'live',
+    appStoreId: '6835788887',
     version: '1.0.1',
+    demo: {
+      href: 'https://dustindoan315.github.io/copyshape-support/screenshot-to-table/',
+      label: 'Try the free converter',
+    },
     icon: '/apps/copyshape/icon.png',
     iconHasShape: true,
     tint: ['#3b82f6', '#2563eb'],
@@ -198,6 +204,26 @@ export const apps: App[] = [
     supportUrl: 'https://dustindoan315.github.io/copyshape-support/support',
     privacy: DRAFT_PRIVACY,
     faq: [],
+  },
+  {
+    slug: 'freespan',
+    name: 'Freespan',
+    subtitle: '3D Space Planner',
+    pitch: 'See how much room a new monitor would leave on your desk.',
+    description:
+      'Start with a sample desk or enter your measurements. Place your gear in 3D, pin the items that need to stay put and compare layouts before moving anything. Auto arrange looks for clear space while respecting shelves and areas you want to keep free.',
+    platforms: ['iOS'],
+    status: 'in-development',
+    tint: ['#16665f', '#083a39'],
+    screenshots: [],
+    stack: ['Swift', 'SwiftUI', 'RealityKit', 'Vision'],
+    privacy: DRAFT_PRIVACY,
+    faq: [
+      {
+        q: 'Do I need to scan my desk?',
+        a: 'No. Try the sample workspace or enter your desk dimensions by hand.',
+      },
+    ],
   },
   {
     slug: 'move-recap',

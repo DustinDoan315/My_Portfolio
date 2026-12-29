@@ -35,7 +35,7 @@ export function AppCard({
           <h3 className="text-lg font-semibold tracking-tight">
             <Link
               href={`/apps/${app.slug}`}
-              className="after:absolute after:inset-0 after:content-['']"
+              className="after:absolute after:inset-0 after:z-[1] after:content-['']"
             >
               {app.name}
             </Link>
@@ -53,7 +53,9 @@ export function AppCard({
             aria-label={`${app.name} on the App Store`}
             className="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full bg-fg/[0.07] p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-fg/[0.12]"
           >
-            <span className="hidden sm:inline">App Store</span>
+            <span className="hidden sm:inline">
+              {app.platforms.includes('macOS') ? 'Mac App Store' : 'App Store'}
+            </span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
         )}
@@ -62,6 +64,14 @@ export function AppCard({
       <p className="relative px-6 pt-4 text-[15px] leading-snug text-fg/85">
         {app.pitch}
       </p>
+      {app.demo && (
+        <a
+          href={app.demo.href}
+          className="relative z-10 mx-6 mt-3 inline-flex w-fit items-center gap-1 text-sm font-medium text-accent hover:underline"
+        >
+          {app.demo.label} <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
+      )}
       {play && (
         <a
           href={play}
